@@ -24,7 +24,7 @@ function Train({ line, d, stops, week, length, width }) {
   const ref = useRef(null)
   useTrain(ref, d, stops, week)
   return (
-    <g ref={ref} className={`train ${line}`} data-week={week} aria-hidden="true">
+    <g ref={ref} className={`train ${line} ${width < 9 ? 'slim' : ''}`} data-week={week} aria-hidden="true">
       <rect x={-length / 2} y={-width / 2} width={length} height={width} rx={width * 0.4} />
       <path d={`M${-length * 0.24} 0h${length * 0.12}M${length * 0.12} 0h${length * 0.12}`} />
     </g>
@@ -262,7 +262,7 @@ export function TallMap({ current, done, onOpen }) {
             ))}
           </g>
         ))}
-        {TALL_LINES.map((l) => <Train key={l.id} line={l.id} d={l.d} stops={l.stops} week={reached(done, l.id)} length={22} width={INTERCHANGES[reached(done, l.id)] ? 7 : 17} />)}
+        {TALL_LINES.map((l) => <Train key={l.id} line={l.id} d={l.d} stops={l.stops} week={reached(done, l.id)} length={22} width={INTERCHANGES[reached(done, l.id)] ? 8 : 17} />)}
       </svg>
       <ol>
         {WEEKS.map((w, i) => (
