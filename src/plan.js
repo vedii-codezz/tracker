@@ -4,9 +4,9 @@ export { WEEKS }
 
 // Top to bottom on the map.
 export const LINES = [
-  { id: 'cs', lane: -1, letter: 'C', name: 'Core CS and design' },
-  { id: 'dsa', lane: 0, letter: 'D', name: 'DSA in C++' },
-  { id: 'ai', lane: 1, letter: 'A', name: 'AI engineering' },
+  { id: 'cs', lane: -1, letter: 'C', short: 'Core CS', name: 'Core CS and design' },
+  { id: 'dsa', lane: 0, letter: 'D', short: 'DSA', name: 'DSA in C++' },
+  { id: 'ai', lane: 1, letter: 'A', short: 'AI', name: 'AI engineering' },
 ]
 
 export const PHASES = ['Patterns', 'Structures', 'Graphs and DP', 'Low-level design', 'High-level design', 'Interviews']
@@ -36,6 +36,13 @@ export function daysBetween(a, b) {
 }
 export function format(iso, options) {
   return new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options })
+}
+
+// Where a line's train stands: the end of its unbroken run of ticked weeks from week 1. 0 is just before week 1.
+export function reached(done, line) {
+  let week = 0
+  while (week < WEEKS.length && done[`${week + 1}-${line}`]) week++
+  return week
 }
 
 // 0 before the plan starts, 40 after it ends.

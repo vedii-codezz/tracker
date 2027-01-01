@@ -89,6 +89,14 @@ export default function App() {
             <h2>Full map</h2>
             <p>Pick a station to see its tasks and links.</p>
           </div>
+          <div className="map-key">
+            <ul className="legend">
+              {LINES.map((l) => (
+                <li key={l.id} className={l.id}><i aria-hidden="true">{l.letter}</i>{l.short}</li>
+              ))}
+            </ul>
+            <p>Each stop is a week. Lines meet at milestones.</p>
+          </div>
           <FullMap current={current} done={data.done} onOpen={setOpen} />
           <TallMap current={current} done={data.done} onOpen={setOpen} />
         </section>

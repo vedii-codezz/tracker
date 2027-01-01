@@ -9,8 +9,9 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.3",
-    "@fontsource/instrument-serif": "^6.0.1",
+    "@fontsource-variable/open-sans": "^6.0.2",
+    "@fontsource-variable/oswald": "^6.0.2",
+    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
