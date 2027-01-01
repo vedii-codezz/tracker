@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/overpass'
-import '@fontsource-variable/overpass-mono'
+import '@fontsource/instrument-serif'
+import '@fontsource-variable/inter'
 import './styles.css'
 import App from './App.jsx'
 
