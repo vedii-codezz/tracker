@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/oswald'
-import '@fontsource-variable/open-sans'
+import '@fontsource/instrument-serif'
+import '@fontsource-variable/inter'
 import './styles.css'
 import App from './App.jsx'
 
