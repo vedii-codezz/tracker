@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { LINES } from './plan.js'
 import { MOTION, gsap } from './motion.js'
 
-export default function WeekTasks({ week, done, onToggle }) {
+export default function WeekTasks({ week, done, canEdit, onToggle }) {
   const rows = [
     ...['dsa', 'cs', 'ai'].map((id) => ({ id, name: LINES.find((l) => l.id === id).name, ...week[id] })),
     { id: 'goal', name: 'Finish line', task: week.goal, links: [] },
@@ -33,7 +33,7 @@ export default function WeekTasks({ week, done, onToggle }) {
         return (
           <li key={id} className={id}>
             <label>
-              <input type="checkbox" checked={!!done[key]} onChange={(e) => { fill(e.target); onToggle(key) }} />
+              <input type="checkbox" checked={!!done[key]} disabled={!canEdit} onChange={(e) => { fill(e.target); onToggle(key) }} />
               <span><small>{name}</small>{task}</span>
               <i className="fill" aria-hidden="true" />
             </label>

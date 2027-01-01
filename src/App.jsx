@@ -1,25 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { WEEKS, LINES, PHASES, START, addDays, daysBetween, format, localISO, weekOn } from './plan.js'
 import { HeroMap, FullMap, TallMap } from './RouteMap.jsx'
 import WeekTasks from './WeekTasks.jsx'
 import Consistency from './Consistency.jsx'
+import Problem from './Problem.jsx'
+import SignIn from './SignIn.jsx'
+import { localStore, remoteStore, tracker } from './data.js'
 
-// shortcut: progress lives in this browser only, until the login and database step replaces load and save
-const KEY = 'tracker-v1'
-function load() {
-  try {
-    return { done: {}, log: {}, ...JSON.parse(localStorage.getItem(KEY)) }
-  } catch {
-    return { done: {}, log: {} }
-  }
-}
-function save(data) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data))
-  } catch {
-    // Private windows can refuse storage. The page still works for this visit.
-  }
-}
+const url = import.meta.env.VITE_SUPABASE_URL
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+// Without both variables the site saves in this browser. The library is only downloaded when they are set.
+const progress = tracker(url && anonKey
+  ? remoteStore(import('@supabase/supabase-js').then(({ createClient }) => createClient(url, anonKey, {
+    // a save that hangs would hold up every save behind it
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(15000) }) },
+  })))
+  : localStore(() => localStorage))
+progress.start()
 
 const range = (w) => `${format(w.start, { day: 'numeric', month: 'long' })} to ${format(addDays(w.start, 6), { day: 'numeric', month: 'long' })}`
 
@@ -33,7 +30,8 @@ function status(current, today) {
 }
 
 export default function App() {
-  const [data, setData] = useState(load)
+  const data = useSyncExternalStore(progress.subscribe, progress.get)
+  const { canEdit } = data
   const [open, setOpen] = useState(null)
   const dialog = useRef(null)
   const today = localISO()
@@ -41,11 +39,9 @@ export default function App() {
   const week = WEEKS[Math.min(Math.max(current, 1), 39) - 1]
   const opened = open && WEEKS[open - 1]
 
-  useEffect(() => save(data), [data])
   useEffect(() => { if (open) dialog.current.showModal() }, [open])
 
-  const toggle = (key) => setData((d) => ({ ...d, done: { ...d.done, [key]: !d.done[key] } }))
-  const logDay = (day, entry) => setData((d) => ({ ...d, log: { ...d.log, [day]: entry } }))
+  const saveState = data.status === 'loading' ? 'Loading progress.' : ''
 
   return (
     <>
@@ -60,6 +56,7 @@ export default function App() {
           <div>
             <h1>39 weeks to software engineer</h1>
             <p>{status(current, today)}</p>
+            <p role="status">{saveState}</p>
           </div>
           <ul className="legend">
             {LINES.map((l) => (
@@ -79,10 +76,11 @@ export default function App() {
             <h2>{current ? 'This week' : 'First week'}</h2>
             <p>Week {week.week}, {range(week)}</p>
           </div>
-          <WeekTasks week={week} done={data.done} onToggle={toggle} />
+          {progress.remote && !canEdit && <p className="quiet">Only the owner can tick these off.</p>}
+          <WeekTasks week={week} done={data.done} canEdit={canEdit} onToggle={progress.toggle} />
         </section>
 
-        <Consistency log={data.log} today={today} onLog={logDay} />
+        <Consistency log={data.log} today={today} canEdit={canEdit} isPublic={progress.remote} onLog={progress.saveDay} />
 
         <section id="map" className="wrap">
           <div className="section-head">
@@ -102,7 +100,12 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="wrap">Progress is saved in this browser only, for now.</footer>
+      <footer className="wrap">
+        {progress.remote
+          ? <>Anyone can see this progress. Only the owner can change it. <SignIn signedIn={data.signedIn} onSignIn={progress.signIn} onSignOut={progress.signOut} /></>
+          : 'Progress is saved in this browser only.'}
+      </footer>
+      {!open && <Problem message={data.error} onDismiss={progress.dismiss} />}
 
       <dialog ref={dialog} aria-labelledby="opened" onClose={() => setOpen(null)}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
@@ -110,7 +113,8 @@ export default function App() {
           <div>
             <h2 id="opened">Week {opened.week}</h2>
             <p>{range(opened)}, {PHASES[opened.phase - 1]}</p>
-            <WeekTasks week={opened} done={data.done} onToggle={toggle} />
+            <WeekTasks week={opened} done={data.done} canEdit={canEdit} onToggle={progress.toggle} />
+            <Problem message={data.error} onDismiss={progress.dismiss} />
             <button className="button" onClick={() => dialog.current.close()}>Close</button>
           </div>
         )}

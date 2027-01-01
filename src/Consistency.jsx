@@ -12,13 +12,16 @@ function summary(entry) {
   return `${entry.problems} ${entry.problems === 1 ? 'problem' : 'problems'}, ${entry.minutes} minutes`
 }
 
-export default function Consistency({ log, today, onLog }) {
+export default function Consistency({ log, today, canEdit, isPublic, onLog }) {
   const last = today > END ? END : today
   const [day, setDay] = useState(last)
   const scroller = useRef(null)
   const { current, max, active, free } = streaks(log, today)
   const describe = (d) => `${summary(log[d])}${free.has(d) ? ', free rest day' : ''}`
   const entry = log[day]
+  // What was typed but is not confirmed saved, by day, so a failed save never loses it.
+  const drafts = useRef({})
+  const typed = drafts.current[day] ?? entry
 
   // On a phone the grid is wider than the screen, so start it at today.
   useLayoutEffect(() => {
@@ -53,7 +56,9 @@ export default function Consistency({ log, today, onLog }) {
   function save(e) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    onLog(day, { problems: +f.get('problems'), minutes: +f.get('minutes'), note: f.get('note').trim() })
+    const draft = { problems: +f.get('problems'), minutes: +f.get('minutes'), note: f.get('note').trim() }
+    drafts.current[day] = draft
+    onLog(day, draft).then((ok) => ok && drafts.current[day] === draft && delete drafts.current[day])
   }
 
   return (
@@ -90,12 +95,12 @@ export default function Consistency({ log, today, onLog }) {
           <p className="quiet">One problem or 30 minutes keeps the streak. One missed day a week is free.</p>
         </div>
         {/* key resets the fields when another day is picked */}
-        <form key={day} onSubmit={save}>
-          <label>Problems<input name="problems" type="number" min="0" max="99" required defaultValue={entry?.problems ?? 0} /></label>
-          <label>Minutes<input name="minutes" type="number" min="0" max="960" required defaultValue={entry?.minutes ?? 0} /></label>
-          <label className="note">What you did<input name="note" maxLength="120" defaultValue={entry?.note ?? ''} /></label>
+        {canEdit ? <form key={day} onSubmit={save}>
+          <label>Problems<input name="problems" type="number" min="0" max="99" required defaultValue={typed?.problems ?? 0} /></label>
+          <label>Minutes<input name="minutes" type="number" min="0" max="960" required defaultValue={typed?.minutes ?? 0} /></label>
+          <label className="note">{isPublic ? 'What you did (notes are public)' : 'What you did'}<input name="note" maxLength="120" defaultValue={typed?.note ?? ''} /></label>
           <button className="button">{day === today ? 'Log today' : 'Save this day'}</button>
-        </form>
+        </form> : isPublic && <p className="quiet">Only the owner can log days. Notes are public.</p>}
       </div>
     </section>
   )

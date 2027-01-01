@@ -248,6 +248,17 @@ dialog .tasks li::before { right: calc(100% - 20px); }
 dialog .tasks input, dialog .tasks .fill { left: 8px; }
 dialog .tasks label { font-size: 21px; }
 dialog .button { margin-top: 20px; }
+.tasks input:disabled, .tasks label:has(input:disabled) { cursor: default; }
+.tasks label:hover input:disabled { box-shadow: none; }
+.link { padding: 10px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+footer .link { margin-left: 16px; }
+.problem { position: fixed; z-index: 5; inset: 16px 16px auto; max-width: 620px; margin: 0 auto; padding: 14px 18px; border: 1px solid var(--accent); border-radius: 10px; background: var(--n100); color: var(--n700); overflow-wrap: anywhere; }
+.problem button { margin-left: 12px; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+/* inside a dialog the message sits with the content */
+dialog .problem { position: static; margin-top: 16px; }
+.sign-in form { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.sign-in p:empty { display: none; }
+.sign-in .button { margin: 0; }
 footer { padding-block: 96px 40px; color: var(--n500); font-size: 16px; }
 
 @media (max-width: 1100px) {
