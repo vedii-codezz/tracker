@@ -66,7 +66,8 @@ export function HeroMap({ current, done }) {
       const tl = gsap.timeline()
       el.querySelectorAll('.track').forEach((track, i) => {
         tl.fromTo(track.children, { strokeDasharray: '1 1', strokeDashoffset: from },
-          { strokeDashoffset: to, duration: 1.2, ease: 'power2.inOut' }, i * 0.12)
+          // autoRound would snap these 0-to-1 offsets to whole numbers.
+          { strokeDashoffset: to, duration: 1.2, ease: 'power2.inOut', autoRound: false }, i * 0.12)
       })
       tl.from(el.querySelectorAll('.stations, .labels'), { opacity: 0, duration: 0.5 }, 0.7)
         .set(el.querySelectorAll('.track path'), { clearProps: 'strokeDasharray,strokeDashoffset' })
