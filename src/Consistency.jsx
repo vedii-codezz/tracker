@@ -1,0 +1,85 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { END, addDays, daysBetween, format, level, streaks } from './plan.js'
+
+const FIRST = '2026-12-28' // the Monday before January, so warm-up days count too
+const DAYS = Array.from({ length: daysBetween(FIRST, END) + 1 }, (_, i) => addDays(FIRST, i))
+const MONTHS = DAYS.filter((d) => d.endsWith('-01'))
+const longDate = (d) => format(d, { weekday: 'long', day: 'numeric', month: 'long' })
+
+function summary(entry) {
+  if (!entry) return 'nothing logged'
+  return `${entry.problems} ${entry.problems === 1 ? 'problem' : 'problems'}, ${entry.minutes} minutes`
+}
+
+export default function Consistency({ log, today, onLog }) {
+  const last = today > END ? END : today
+  const [day, setDay] = useState(last)
+  const scroller = useRef(null)
+  const { current, max, active } = streaks(log, today)
+  const entry = log[day]
+
+  // On a phone the grid is wider than the screen, so start it at today.
+  useLayoutEffect(() => {
+    const el = scroller.current
+    el.scrollLeft = el.querySelector('.today')?.offsetLeft - el.clientWidth * 0.7
+  }, [])
+
+  function move(e) {
+    const by = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key]
+    if (!by) return
+    e.preventDefault()
+    const next = addDays(day, by)
+    if (next < FIRST || next > last) return
+    setDay(next)
+    e.currentTarget.querySelector(`[data-day="${next}"]`).focus()
+  }
+
+  function save(e) {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    onLog(day, { problems: +f.get('problems'), minutes: +f.get('minutes'), note: f.get('note').trim() })
+  }
+
+  return (
+    <section id="consistency" className="wrap">
+      <div className="section-head">
+        <h2>Consistency</h2>
+        <dl className="stats">
+          <div><dt>Current streak</dt><dd>{current}</dd></div>
+          <div><dt>Longest streak</dt><dd>{max}</dd></div>
+          <div><dt>Active days</dt><dd>{active}</dd></div>
+        </dl>
+      </div>
+
+      <div className="heat-scroll" ref={scroller}>
+        <div className="heat-months" aria-hidden="true">
+          {MONTHS.map((d) => (
+            <span key={d} style={{ gridColumn: Math.floor(daysBetween(FIRST, d) / 7) + 1 }}>{format(d, { month: 'short' })}</span>
+          ))}
+        </div>
+        <div className="heat" role="group" aria-label="Daily log, use the arrow keys to move between days" onKeyDown={move}>
+          {DAYS.map((d) => (
+            <button key={d} data-day={d} data-level={level(log[d])} className={d === today ? 'today' : undefined}
+              disabled={d > last} aria-pressed={d === day} tabIndex={d === day ? 0 : -1} onClick={() => setDay(d)}
+              aria-label={`${longDate(d)}, ${summary(log[d])}`} title={`${longDate(d)}: ${summary(log[d])}`} />
+          ))}
+        </div>
+      </div>
+
+      <div className="day">
+        <div aria-live="polite">
+          <h3>{day === today ? 'Today' : longDate(day)}</h3>
+          <p>{entry ? `${summary(entry)}.` : 'Nothing logged yet.'} {entry?.note}</p>
+          <p className="quiet">One problem or 30 minutes keeps the streak. One missed day a week is free.</p>
+        </div>
+        {/* key resets the fields when another day is picked */}
+        <form key={day} onSubmit={save}>
+          <label>Problems<input name="problems" type="number" min="0" max="99" required defaultValue={entry?.problems ?? 0} /></label>
+          <label>Minutes<input name="minutes" type="number" min="0" max="960" required defaultValue={entry?.minutes ?? 0} /></label>
+          <label className="note">What you did<input name="note" maxLength="120" defaultValue={entry?.note ?? ''} /></label>
+          <button className="button">{day === today ? 'Log today' : 'Save this day'}</button>
+        </form>
+      </div>
+    </section>
+  )
+}
