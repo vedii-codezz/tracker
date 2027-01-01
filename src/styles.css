@@ -5,18 +5,16 @@
   --n100: #171717;
   --n200: #262626;
   --n300: #373737;
+  --n400: #525252;
   --n500: #8A8A8A; /* outlines, and secondary text on n100 or darker */
   --n600: #A3A3A3; /* body text and map labels */
   --n700: #D4D4D4; /* headings and milestone capsules */
-  /* gold means progress: ticked stations, trains, study days and the things that move you on */
+  /* the only colour. It means progress: ticked stations, trains, study days and what moves you on */
   --accent: #F9BD27;
-  /* metro lines: a dark fill with a lighter edge so it shows on black. Never used for text. */
-  --cs: #B71C1C;
-  --cs-edge: #D35A5A;
-  --dsa: #1B4332;
-  --dsa-edge: #4F8F73;
-  --ai: #061161;
-  --ai-edge: #5C6BC0;
+  /* the three metro tracks, told apart by shade and by name */
+  --cs: var(--n700);
+  --dsa: var(--n500);
+  --ai: var(--n400);
   --gutter: clamp(20px, 5vw, 72px);
   --name-room: 56px;
   --sans: 'Open Sans Variable', system-ui, sans-serif;
@@ -38,10 +36,11 @@ a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 ::selection { background: var(--n300); color: var(--n700); }
 .wrap { width: min(100%, 1344px); margin-inline: auto; padding-inline: var(--gutter); }
-.cs { --line: var(--cs); --edge: var(--cs-edge); }
-.dsa { --line: var(--dsa); --edge: var(--dsa-edge); }
-.ai { --line: var(--ai); --edge: var(--ai-edge); }
-.goal { --line: var(--n300); --edge: var(--n500); }
+/* --ring outlines a station. AI's track is too dark for that on black, so its stations are lighter. */
+.cs { --line: var(--cs); --ring: var(--cs); }
+.dsa { --line: var(--dsa); --ring: var(--dsa); }
+.ai { --line: var(--ai); --ring: var(--n500); }
+.goal { --line: var(--n300); --ring: var(--n500); }
 h1, h2, h3 { color: var(--n700); }
 
 /* Hero */
@@ -82,10 +81,11 @@ h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.08; letter-spacing: -.0
   height: 28px;
   border-radius: 50%;
   background: var(--line);
-  border: 1.5px solid var(--edge);
-  color: var(--n700);
+  color: var(--base);
   font: 800 16px/1 var(--sans);
 }
+/* black is too faint on the darkest shade */
+.legend .ai i { color: var(--n700); }
 .legend span { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--n500); }
 
 .map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 40px; margin-bottom: 24px; }
@@ -94,10 +94,8 @@ h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.08; letter-spacing: -.0
 
 /* Map parts, shared by all three maps */
 .track path { fill: none; stroke: var(--line); stroke-linejoin: round; stroke-linecap: round; }
-/* each line is its fill with a 1.25px edge showing on both sides */
-.track .edge { stroke: var(--edge); stroke-width: 8.5; }
 .core { stroke-width: 6; }
-.dot { fill: var(--base); stroke: var(--edge); stroke-width: 3; }
+.dot { fill: var(--base); stroke: var(--ring); stroke-width: 3; }
 .dot.done { fill: var(--accent); }
 .capsule { fill: var(--base); stroke: var(--n700); stroke-width: 4; }
 .line-name { font-size: 13px; fill: var(--n600); }
@@ -123,7 +121,7 @@ h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.08; letter-spacing: -.0
 .stop span { margin-top: 7px; }
 .stop.interchange { width: 168px; }
 .train { pointer-events: none; }
-.train rect { fill: var(--accent); stroke: var(--edge); stroke-width: 2; }
+.train rect { fill: var(--accent); stroke: var(--base); stroke-width: 2; }
 .train path { stroke: var(--base); stroke-width: 3; stroke-linecap: round; }
 .train.slim rect { stroke-width: 1; }
 .train.slim path { display: none; }
@@ -150,9 +148,8 @@ h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.15; }
   top: 50%;
   right: calc(100% - 88px);
   width: 100vw;
-  height: 8.5px;
-  margin-top: -4.25px;
-  border-block: 1.25px solid var(--edge);
+  height: 6px;
+  margin-top: -3px;
   background: var(--line);
 }
 .tasks label { display: block; cursor: pointer; font-size: clamp(22px, 2.5vw, 32px); line-height: 1.15; font-weight: 650; letter-spacing: -.012em; }
@@ -166,7 +163,7 @@ h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.15; }
   width: 34px;
   height: 34px;
   margin: -17px 0 0;
-  border: 3px solid var(--edge);
+  border: 3px solid var(--ring);
   border-radius: 50%;
   background: var(--base);
   cursor: pointer;
