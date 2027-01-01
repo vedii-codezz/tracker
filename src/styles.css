@@ -196,7 +196,9 @@ h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.15; }
 /* Told apart by shape: a free missed day is struck through, today is a ringed circle */
 .heat [data-free] { background: linear-gradient(45deg, transparent 42%, var(--n600) 42% 58%, transparent 58%) var(--n100); }
 .heat .today { border-radius: 50%; box-shadow: 0 0 0 2px var(--n950), inset 0 0 0 2px var(--base); }
-.heat [aria-pressed='true'] { outline: 2px solid var(--n950); outline-offset: 1px; }
+.heat [aria-pressed='true'] { outline: 2px solid var(--n600); outline-offset: 1px; }
+/* after the selected style, which would otherwise hide the focus ring */
+.heat button:focus-visible { outline: 3px solid var(--n950); outline-offset: 1px; }
 .day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px 64px; margin-top: 36px; }
 h3 { font-size: 24px; line-height: 1.2; }
 .day p { margin-top: 6px; overflow-wrap: anywhere; }
@@ -224,7 +226,7 @@ form [type='number'] { font-variant-numeric: tabular-nums; }
 .week.here .hit { fill: var(--n200); stroke: var(--n950); stroke-width: 1.5; }
 .week:focus-visible { outline: none; }
 .week:hover .num, .week.here .num { fill: var(--n800); }
-.week:focus-visible .hit { stroke: var(--n950); stroke-width: 2.5; }
+.week:focus-visible .hit { stroke: var(--n950); stroke-width: 4; }
 .tall-map { display: none; }
 
 dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--n300); border-radius: 16px; background: var(--n50); color: var(--n800); overflow-x: clip; }
