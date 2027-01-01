@@ -16,7 +16,8 @@ export default function Consistency({ log, today, onLog }) {
   const last = today > END ? END : today
   const [day, setDay] = useState(last)
   const scroller = useRef(null)
-  const { current, max, active } = streaks(log, today)
+  const { current, max, active, free } = streaks(log, today)
+  const describe = (d) => `${summary(log[d])}${free.has(d) ? ', free rest day' : ''}`
   const entry = log[day]
 
   // On a phone the grid is wider than the screen, so start it at today.
@@ -74,9 +75,10 @@ export default function Consistency({ log, today, onLog }) {
         </div>
         <div className="heat" role="group" aria-label="Daily log, use the arrow keys to move between days" onKeyDown={move}>
           {DAYS.map((d) => (
-            <button key={d} data-day={d} data-level={level(log[d])} className={d === today ? 'today' : undefined}
+            <button key={d} data-day={d} data-level={level(log[d])} data-free={free.has(d) || undefined} className={d === today ? 'today' : undefined}
+              aria-current={d === today ? 'date' : undefined}
               disabled={d > last} aria-pressed={d === day} tabIndex={d === day ? 0 : -1} onClick={() => setDay(d)}
-              aria-label={`${longDate(d)}, ${summary(log[d])}`} title={`${longDate(d)}: ${summary(log[d])}`} />
+              aria-label={`${longDate(d)}, ${describe(d)}`} title={`${longDate(d)}: ${describe(d)}`} />
           ))}
         </div>
       </div>
