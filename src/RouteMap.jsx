@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { WEEKS, LINES, PHASES, INTERCHANGES } from './plan.js'
+import { MOTION, gsap, useScrollTrain } from './motion.js'
 
 // Joins two points the metro way: straight, 45 degrees, straight.
 function step([x1, y1], [x2, y2]) {
@@ -14,6 +15,16 @@ function Track({ d, id }) {
       <path className="glow" d={d} pathLength="1" />
       <path className="core" d={d} pathLength="1" />
     </g>
+  )
+}
+
+// A finished station on the full map has a halo that lights as the train reaches it.
+function Station({ line, done, cx, cy, r }) {
+  return (
+    <>
+      {done && <circle className={`halo ${line}`} cx={cx} cy={cy} r={r * 2} />}
+      <circle className={`dot ${line} ${done ? 'done' : ''}`} cx={cx} cy={cy} r={r} />
+    </>
   )
 }
 
@@ -44,6 +55,25 @@ export function HeroMap({ current, done }) {
     el.style.setProperty('--draw-from', 1 - el.scrollLeft / STRIP_WIDTH)
     el.style.setProperty('--draw-to', Math.max(0, 1 - (el.scrollLeft + el.clientWidth * 1.3) / STRIP_WIDTH))
   }, [trainX])
+
+  // On load the lines draw in, then the train glides to the current week.
+  useLayoutEffect(() => {
+    const el = scroller.current
+    const mm = gsap.matchMedia()
+    mm.add(MOTION, () => {
+      const from = +el.style.getPropertyValue('--draw-from')
+      const to = +el.style.getPropertyValue('--draw-to')
+      const tl = gsap.timeline()
+      el.querySelectorAll('.track').forEach((track, i) => {
+        tl.fromTo(track.children, { strokeDasharray: '1 1', strokeDashoffset: from },
+          { strokeDashoffset: to, duration: 1.2, ease: 'power2.inOut' }, i * 0.12)
+      })
+      tl.from(el.querySelectorAll('.stations, .labels'), { opacity: 0, duration: 0.5 }, 0.7)
+        .set(el.querySelectorAll('.track path'), { clearProps: 'strokeDasharray,strokeDashoffset' })
+        .from(el.querySelector('.train'), { x: -900, duration: 1.4, ease: 'expo.out' }, '<')
+    }, el)
+    return () => mm.revert()
+  }, [])
 
   return (
     <div className="strip" ref={scroller} tabIndex={0} role="region" aria-label="Route close-up, scrolls sideways">
@@ -135,9 +165,29 @@ function mapPath(lane) {
 // From the design phases on, DSA is steady practice, so the other line says more about the week.
 const topic = (w) => (w.phase < 4 ? w.dsa.task : w.cs.task)
 
-export function FullMap({ current, done, onOpen }) {
+// One short car: a longer train would cut across the bends.
+// The outer group is only moved by translate, so the scroll animation can take it over.
+function MapTrain({ x, y, angle = 0 }) {
   return (
-    <svg className="full-map" viewBox="0 0 1200 866" role="group" aria-label="All 39 weeks">
+    <g className="map-train" transform={`translate(${x} ${y})`} aria-hidden="true">
+      <g transform={`rotate(${angle})`}>
+        <rect x="-17" y="-9" width="34" height="18" rx="7" />
+        <path d="M-9 0h18" />
+      </g>
+    </g>
+  )
+}
+
+const FULL_PATH = mapPath(0)
+const FULL_STOPS = WEEKS.map((w) => at(w.week, 0))
+const stopFor = (current) => Math.min(Math.max(current, 1), 39)
+
+export function FullMap({ current, done, onOpen }) {
+  const svg = useRef(null)
+  useScrollTrain(svg, '(min-width: 961px)', FULL_PATH, FULL_STOPS, 'top 60%')
+  const here = place(stopFor(current))
+  return (
+    <svg ref={svg} className="full-map" viewBox="0 0 1200 866" role="group" aria-label="All 39 weeks">
       {LINES.map((l) => <Track key={l.id} id={l.id} d={mapPath(l.lane)} />)}
       {PHASES.map((name, i) => {
         const xs = WEEKS.filter((w) => w.phase === i + 1).map((w) => place(w.week))
@@ -156,13 +206,13 @@ export function FullMap({ current, done, onOpen }) {
         const name = INTERCHANGES[w.week]
         const open = () => onOpen(w.week)
         return (
-          <g key={w.week} className={`week ${w.week === current ? 'here' : ''}`} role="button" tabIndex={0}
+          <g key={w.week} data-week className={`week ${w.week === current ? 'here' : ''}`} role="button" tabIndex={0}
             aria-label={`Week ${w.week}, ${topic(w)}${name ? `, ${name}` : ''}`}
             onClick={open} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}>
             <rect className="hit" x={x - C / 2 + 2} y={y - 50} width={C - 4} height="104" rx="10" />
             {name && <rect className="capsule" x={x - 9} y={y - 20} width="18" height="40" rx="9" />}
             {LINES.map((l) => (
-              <circle key={l.id} className={`dot ${l.id} ${done[`${w.week}-${l.id}`] ? 'done' : ''}`}
+              <Station key={l.id} line={l.id} done={done[`${w.week}-${l.id}`]}
                 cx={x} cy={at(w.week, l.lane)[1]} r={name ? 3.5 : 6} />
             ))}
             {name && <text className="name" x={x} y={y + 49} textAnchor="middle">{name}</text>}
@@ -175,6 +225,7 @@ export function FullMap({ current, done, onOpen }) {
           </g>
         )
       })}
+      <MapTrain x={here.x} y={here.y} />
     </svg>
   )
 }
@@ -195,20 +246,26 @@ function tallPath(lane) {
   return d
 }
 
+const TALL_PATH = tallPath(0)
+const TALL_STOPS = WEEKS.map((w) => [tallX(w.week, 0), tallY(w.week)])
+
 export function TallMap({ current, done, onOpen }) {
+  const svg = useRef(null)
+  useScrollTrain(svg, '(max-width: 960px)', TALL_PATH, TALL_STOPS, 'top 60%')
   return (
     <div className="tall-map">
-      <svg width="92" height={39 * ROW} aria-hidden="true">
+      <svg ref={svg} width="92" height={39 * ROW} aria-hidden="true">
         {LINES.map((l) => <Track key={l.id} id={l.id} d={tallPath(l.lane)} />)}
         {WEEKS.map(({ week }) => (
-          <g key={week}>
+          <g key={week} data-week>
             {INTERCHANGES[week] && <rect className="capsule" x="26" y={tallY(week) - 9} width="40" height="18" rx="9" />}
             {LINES.map((l) => (
-              <circle key={l.id} className={`dot ${l.id} ${done[`${week}-${l.id}`] ? 'done' : ''}`}
+              <Station key={l.id} line={l.id} done={done[`${week}-${l.id}`]}
                 cx={tallX(week, l.lane)} cy={tallY(week)} r={INTERCHANGES[week] ? 3.5 : 6} />
             ))}
           </g>
         ))}
+        <MapTrain x={46} y={tallY(stopFor(current))} angle={90} />
       </svg>
       <ol>
         {WEEKS.map((w, i) => (

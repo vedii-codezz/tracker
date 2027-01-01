@@ -107,17 +107,6 @@ h1 { font-size: clamp(54px, 6.4vw, 92px); line-height: .94; letter-spacing: -.01
 .train .window { stroke: var(--bg); stroke-width: 3; stroke-linecap: round; }
 .train .beam { fill: url(#beam); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .strip .track path { stroke-dasharray: 1 1; animation: draw 1.5s cubic-bezier(.5, 0, .2, 1) backwards; }
-  .strip .dsa path { animation-delay: .12s; }
-  .strip .ai path { animation-delay: .24s; }
-  .stations, .labels { animation: appear .5s .9s backwards; }
-  .train { animation: arrive 1.7s .7s cubic-bezier(.16, 1, .3, 1) backwards; }
-}
-@keyframes draw { from { stroke-dashoffset: var(--draw-from); } to { stroke-dashoffset: var(--draw-to); } }
-@keyframes appear { from { opacity: 0; } }
-@keyframes arrive { from { transform: translateX(-900px); } }
-
 /* Sections */
 section { padding-block: clamp(72px, 11vh, 120px) 0; }
 .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 48px; margin-bottom: 36px; }
@@ -162,6 +151,8 @@ h2 { font-size: clamp(42px, 5.2vw, 68px); line-height: 1; letter-spacing: -.01em
   transition: background .2s, box-shadow .2s;
 }
 .tasks .goal input { border-radius: 9px; }
+.tasks .fill { position: absolute; z-index: 2; left: 72px; top: 50%; width: 34px; height: 34px; margin-top: -17px; border-radius: 50%; background: var(--line); opacity: 0; pointer-events: none; }
+.tasks .goal .fill { border-radius: 9px; }
 .tasks label:hover input { box-shadow: 0 0 0 6px color-mix(in srgb, var(--line) 25%, transparent); }
 .tasks input:checked { background: var(--line) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 11.5l4 4 8-9' fill='none' stroke='%23080b10' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px; }
 .tasks input:checked + span { color: var(--muted); }
@@ -216,6 +207,15 @@ form [type='number'] { font-variant-numeric: tabular-nums; }
 .week:focus-visible .hit { stroke: var(--ink); stroke-width: 2.5; }
 .tall-map { display: none; }
 
+/* The scroll train. Halos show by default; data-train hides them until the train arrives. */
+.map-train { pointer-events: none; }
+.map-train rect { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.map-train path { stroke: var(--bg); stroke-width: 3; stroke-linecap: round; }
+.halo { fill: var(--line); opacity: .35; pointer-events: none; transform-box: fill-box; transform-origin: center; transition: opacity .3s, transform .3s cubic-bezier(.3, 2, .5, 1); }
+[data-train] [data-week]:not([data-passed]) .halo { opacity: 0; transform: scale(.4); }
+[data-train] [data-week]:not([data-passed]) .dot.done { opacity: .55; }
+.dot { transition: opacity .3s; }
+
 dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); color: var(--ink); overflow-x: clip; }
 dialog::backdrop { background: #04060ad0; }
 dialog > div { padding: clamp(22px, 4vw, 36px); }
@@ -223,7 +223,7 @@ dialog h2 { font-size: 40px; }
 dialog > div > p { margin: 10px 0 16px; color: var(--muted); }
 dialog .tasks li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-left: 64px; }
 dialog .tasks li::before, dialog .tasks li::after { right: calc(100% - 20px); }
-dialog .tasks input { left: 8px; }
+dialog .tasks input, dialog .tasks .fill { left: 8px; }
 dialog .tasks label { font-size: 21px; }
 dialog .button { margin-top: 20px; }
 footer { padding-block: 96px 40px; color: var(--muted); font-size: 16px; }
@@ -246,7 +246,7 @@ footer { padding-block: 96px 40px; color: var(--muted); font-size: 16px; }
   nav a { font-size: 14px; }
   .tasks li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding-left: 56px; }
   .tasks li::before, .tasks li::after { right: calc(100% - 12px); }
-  .tasks input { left: 0; }
+  .tasks input, .tasks .fill { left: 0; }
   .stats { gap: 12px 20px; }
   .stats dd { font-size: 46px; }
   form { grid-template-columns: 1fr 1fr; }

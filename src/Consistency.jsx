@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { END, addDays, daysBetween, format, level, streaks } from './plan.js'
+import { MOTION, gsap } from './motion.js'
 
 const FIRST = '2026-12-28' // the Monday before January, so warm-up days count too
 const DAYS = Array.from({ length: daysBetween(FIRST, END) + 1 }, (_, i) => addDays(FIRST, i))
@@ -22,6 +23,20 @@ export default function Consistency({ log, today, onLog }) {
   useLayoutEffect(() => {
     const el = scroller.current
     el.scrollLeft = el.querySelector('.today')?.offsetLeft - el.clientWidth * 0.7
+  }, [])
+
+  // The squares light up in a wave, week by week, the first time they are seen.
+  useLayoutEffect(() => {
+    const el = scroller.current
+    const mm = gsap.matchMedia()
+    mm.add(MOTION, () => {
+      gsap.from(el.querySelectorAll('.heat button'), {
+        opacity: 0, scale: 0.3, duration: 0.35, ease: 'back.out(2)', clearProps: 'all',
+        delay: (i) => Math.floor(i / 7) * 0.016 + (i % 7) * 0.02,
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      })
+    })
+    return () => mm.revert()
   }, [])
 
   function move(e) {
