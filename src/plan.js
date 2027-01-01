@@ -56,19 +56,22 @@ export function level(entry) {
 }
 
 // Streaks count active days. One missed day per Monday-to-Sunday week is a free rest day.
+// `free` holds the rest days that kept a streak going.
 export function streaks(log, today) {
   const active = Object.keys(log).filter((d) => d <= today && level(log[d]) > 0).sort()
   let current = 0
   let max = 0
   let restWeek = null
+  const free = new Set()
   for (let d = active[0]; d && d <= today; d = addDays(d, 1)) {
     if (level(log[d]) > 0) {
       max = Math.max(max, ++current)
     } else if (d !== today) {
       const week = Math.floor(daysBetween(START, d) / 7)
       if (week === restWeek) current = 0
+      else if (current > 0) free.add(d)
       restWeek = week
     }
   }
-  return { current, max, active: active.length }
+  return { current, max, active: active.length, free }
 }

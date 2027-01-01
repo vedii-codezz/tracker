@@ -27,10 +27,10 @@ test('one problem or 30 minutes is the daily minimum', () => {
 
 test('streaks allow one rest day a week and ignore an unlogged today', () => {
   // Mon 1, Tue 2, (Wed rest), Thu 4, and Fri 5 is today
-  assert.deepEqual(streaks(log('2027-02-01', '2027-02-02', '2027-02-04'), '2027-02-05'), { current: 3, max: 3, active: 3 })
+  assert.deepEqual(streaks(log('2027-02-01', '2027-02-02', '2027-02-04'), '2027-02-05'), { current: 3, max: 3, active: 3, free: new Set(['2027-02-03']) })
   // a second miss in the same week resets
-  assert.deepEqual(streaks(log('2027-02-01', '2027-02-02', '2027-02-04', '2027-02-06'), '2027-02-06'), { current: 1, max: 3, active: 4 })
-  assert.deepEqual(streaks({}, '2027-02-05'), { current: 0, max: 0, active: 0 })
+  assert.deepEqual(streaks(log('2027-02-01', '2027-02-02', '2027-02-04', '2027-02-06'), '2027-02-06'), { current: 1, max: 3, active: 4, free: new Set(['2027-02-03']) })
+  assert.deepEqual(streaks({}, '2027-02-05'), { current: 0, max: 0, active: 0, free: new Set() })
 })
 
 const ticks = (line, ...weeks) => Object.fromEntries(weeks.map((w) => [`${w}-${line}`, true]))
