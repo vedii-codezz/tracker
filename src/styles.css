@@ -125,6 +125,8 @@ h1 { font-size: clamp(54px, 6.4vw, 92px); line-height: .94; letter-spacing: -.01
 .train { pointer-events: none; }
 .train rect { fill: var(--accent); stroke: var(--base); stroke-width: 2; }
 .train path { stroke: var(--base); stroke-width: 3; stroke-linecap: round; }
+/* wide enough to hide the station ring under a train on the top map */
+.strip .train rect { stroke-width: 4; }
 .train.slim rect { stroke-width: 1; }
 .train.slim path { display: none; }
 .this-week { position: absolute; transform: translateX(-50%); padding: 2px 10px; border: 1px solid var(--accent); border-radius: 99px; background: var(--base); color: var(--accent); font-size: 13px; white-space: nowrap; }
