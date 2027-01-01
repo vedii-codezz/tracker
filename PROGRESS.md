@@ -6,7 +6,7 @@ Start: 2027-01-02 02:04:23 IST. Start nothing new after 05:44 IST.
 - [x] Phase 2: login and saving (`phase-2-login`)
 - [x] Phase 3: exam mode (`phase-3-exams`)
 - [x] Phase 4: quality (`phase-4-quality`)
-- [ ] Phase 5: ready to launch (`phase-5-launch`)
+- [x] Phase 5: ready to launch (`phase-5-launch`)
 - [ ] Strict review
 
 ## Decisions
@@ -23,6 +23,8 @@ Start: 2027-01-02 02:04:23 IST. Start nothing new after 05:44 IST.
 - axe reports one remaining item: on the full map's middle row the spoken name ("Week 17, Graphs") orders words differently from the drawn label ("Graphs 17"). Kept the spoken form.
 - The top map's labels are now hidden from screen readers; the full map gives the same information with week numbers.
 - Not checked: a real screen reader or a real phone.
+- Phase 5: added a share image (`public/share.png`) and link-preview tags. The image address comes from Vercel's domain at build time. Kept the existing title, description and favicon. Shortened `handoff.md` to what still applies.
 
 ## Needs you
 - Create the Supabase project and follow `SUPABASE_SETUP.md`, including the logged-out write test.
+- Merge the pull requests in order (see each one's base), then deploy with `DEPLOY.md`. Set Vercel's production branch to `main`.
