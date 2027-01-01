@@ -74,6 +74,10 @@ h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.08; letter-spacing: -.0
 }
 .legend span { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
 
+.map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 40px; margin-bottom: 24px; }
+.map-key .legend { display: flex; flex-wrap: wrap; gap: 0 28px; width: auto; }
+.map-key p { color: var(--muted); }
+
 /* Map parts, shared by all three maps */
 .track path { fill: none; stroke: var(--line); stroke-linejoin: round; stroke-linecap: round; }
 .core { stroke-width: 6; }

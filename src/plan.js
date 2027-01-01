@@ -4,9 +4,9 @@ export { WEEKS }
 
 // Top to bottom on the map.
 export const LINES = [
-  { id: 'cs', lane: -1, letter: 'C', name: 'Core CS and design' },
-  { id: 'dsa', lane: 0, letter: 'D', name: 'DSA in C++' },
-  { id: 'ai', lane: 1, letter: 'A', name: 'AI engineering' },
+  { id: 'cs', lane: -1, letter: 'C', short: 'Core CS', name: 'Core CS and design' },
+  { id: 'dsa', lane: 0, letter: 'D', short: 'DSA', name: 'DSA in C++' },
+  { id: 'ai', lane: 1, letter: 'A', short: 'AI', name: 'AI engineering' },
 ]
 
 export const PHASES = ['Patterns', 'Structures', 'Graphs and DP', 'Low-level design', 'High-level design', 'Interviews']
