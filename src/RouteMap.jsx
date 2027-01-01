@@ -291,7 +291,7 @@ export function TallMap({ current, done, onOpen }) {
               <span>
                 {topic(w)}
                 {INTERCHANGES[w.week] ? <b>{INTERCHANGES[w.week]}</b>
-                  : w.phase !== WEEKS[i - 1]?.phase && <small>{PHASES[w.phase - 1]} starts</small>}
+                  : w.phase !== WEEKS[i - 1]?.phase && <small>{PHASES[w.phase - 1]} {w.phase === 6 ? 'start' : 'starts'}</small>}
               </span>
             </button>
           </li>

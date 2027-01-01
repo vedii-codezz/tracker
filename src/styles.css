@@ -277,6 +277,12 @@ footer { padding-block: 96px 40px; color: var(--n500); font-size: 16px; }
   form { grid-template-columns: 1fr 1fr; }
   form .note, form .button { grid-column: 1 / -1; }
 }
+/* The narrowest phones: every row stays 64px to match the drawing, so long names get smaller */
+@media (max-width: 420px) {
+  .tall-map { gap: 8px; }
+  .tall-map button { gap: 10px; padding: 0 6px; font-size: 15px; line-height: 1.2; }
+  .tall-map b, .tall-map small { font-size: 13px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
