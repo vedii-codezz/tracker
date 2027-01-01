@@ -191,3 +191,14 @@ test('clicking remove twice removes once and reports nothing', async () => {
   assert.equal(client.writes.length, 1)
   assert.equal(t.get().error, '')
 })
+
+test('a later successful save clears the error from an earlier one', async () => {
+  const { t, client } = await signedIn()
+  let call = 0
+  client.fail = (table, row) => (row && ++call % 2 === 1 ? 'blip' : undefined)
+  await Promise.all([t.toggle('1-cs'), t.toggle('1-cs')])
+  assert.equal(t.get().error, '')
+  const entry = { problems: 1, minutes: 0, note: '' }
+  await Promise.all([t.saveDay('2027-02-01', entry), t.saveDay('2027-02-01', entry)])
+  assert.equal(t.get().error, '')
+})

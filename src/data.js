@@ -110,6 +110,8 @@ export function tracker(store) {
     update()
     try {
       await save()
+      // an earlier save of the same thing may have failed while this one was queued
+      errors.delete(id)
       return true
     } catch (e) {
       errors.set(id, `${failure} ${e.message}`)

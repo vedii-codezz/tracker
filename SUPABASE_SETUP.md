@@ -13,7 +13,7 @@ This takes about 15 minutes and fits in Supabase's free plan. Until you do it, t
 Only you should have an account.
 
 1. Open **Authentication**, then **Sign In / Providers**.
-2. Turn **Allow new users to sign up** off, and save.
+2. Turn **Allow new users to sign up** off, and save. (The menu names in this guide can move; look for the setting by its name.)
 3. Leave **Anonymous sign-ins** off.
 
 ## 3. Create your account
@@ -35,8 +35,8 @@ If you forget step 3, the script fails and nothing is created. Fix it and run it
 
 ## 5. Connect the site
 
-1. In Supabase, open **Project Settings**, then **Data API**, and copy the **Project URL**.
-2. Open **Project Settings**, then **API Keys**, and copy the **publishable** key (or the **anon public** key).
+1. In Supabase, click **Connect** at the top of the project. Copy the **Project URL**.
+2. Open **Settings**, then **API Keys**, and copy the **publishable** key (it starts `sb_publishable_`). Supabase is retiring the older **anon** key, so prefer the publishable one.
 3. In the project folder, copy `.env.example` to `.env.local` and fill in both:
 
 ```

@@ -59,10 +59,15 @@ export default function Consistency({ log, exams, today, canEdit, isPublic, onLo
     e.currentTarget.querySelector(`[data-day="${next}"]`).focus()
   }
 
+  const read = (form) => {
+    const f = new FormData(form)
+    return { problems: +f.get('problems'), minutes: +f.get('minutes'), note: f.get('note') }
+  }
+
   function save(e) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const draft = { problems: +f.get('problems'), minutes: +f.get('minutes'), note: f.get('note').trim() }
+    const typedNow = read(e.currentTarget)
+    const draft = { ...typedNow, note: typedNow.note.trim() }
     drafts.current[day] = draft
     onLog(day, draft).then((ok) => ok && drafts.current[day] === draft && delete drafts.current[day])
   }
@@ -102,7 +107,7 @@ export default function Consistency({ log, exams, today, canEdit, isPublic, onLo
           <p className="quiet">One problem or 30 minutes keeps the streak. One missed day a week is free.</p>
         </div>
         {/* key resets the fields when another day is picked */}
-        {canEdit ? <form key={day} onSubmit={save}>
+        {canEdit ? <form key={day} onSubmit={save} onInput={(e) => { drafts.current[day] = read(e.currentTarget) }}>
           <label>Problems<input name="problems" type="number" min="0" max="99" required defaultValue={typed?.problems ?? 0} /></label>
           <label>Minutes<input name="minutes" type="number" min="0" max="960" required defaultValue={typed?.minutes ?? 0} /></label>
           <label className="note">{isPublic ? 'What you did (notes are public)' : 'What you did'}<input name="note" maxLength="120" defaultValue={typed?.note ?? ''} /></label>

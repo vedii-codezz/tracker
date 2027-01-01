@@ -5,6 +5,8 @@
 create function public.is_owner() returns boolean
   language sql stable set search_path = ''
   as $$ select coalesce(auth.uid() = 'PASTE-YOUR-USER-ID-HERE'::uuid, false) $$;
+-- the write rules call it
+grant execute on function public.is_owner() to authenticated;
 
 create table public.ticks (
   key text primary key check (key ~ '^([1-9]|[12][0-9]|3[0-9])-(dsa|cs|ai|goal)$'),

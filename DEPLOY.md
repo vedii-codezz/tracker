@@ -1,6 +1,14 @@
 # Putting the site online with Vercel
 
-Merge the pull requests into `main` first. Do [SUPABASE_SETUP.md](SUPABASE_SETUP.md) too, unless you want a site that only saves in each visitor's own browser (where every visitor can tick their own copy).
+## 0. Merge the pull requests, in order
+
+The pull requests are stacked: each one is based on the one before it. Merging them as they are would put phases 2 onwards into the wrong branch, and only phase 1 would reach `main`.
+
+1. Merge #4 into `main` with **Create a merge commit** (not squash or rebase).
+2. For #5, then #6, #7, #8 and #9: click **Edit** beside the title, change the base branch to `main`, then merge the same way.
+3. Check that `main` now contains `DEPLOY.md` and `supabase/migrations/0002_exams.sql`.
+
+Then do [SUPABASE_SETUP.md](SUPABASE_SETUP.md) too, unless you want a site that only saves in each visitor's own browser (where every visitor can tick their own copy).
 
 ## 1. Import the project
 
@@ -23,11 +31,7 @@ These values are built into the site, so after changing one you have to redeploy
 
 ## 3. Check the production branch is `main`
 
-This repository's default branch on GitHub is not `main`, and Vercel follows the default branch.
-
-1. In the Vercel project, open **Settings**, then **Environments**, then **Production**.
-2. Set the branch to `main` and save.
-3. Open **Deployments** and make sure the latest production deployment was built from `main`. If not, push a commit to `main` or redeploy from it.
+Vercel picks `main` for production when a repository has one, even though this repository's default branch on GitHub is different. To check or change it, open **Settings**, then **Environments**, click **Production**, and look at **Branch Tracking**.
 
 ## 4. Check the live site
 

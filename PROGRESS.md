@@ -25,7 +25,9 @@ Start: 2027-01-02 02:04:23 IST. Start nothing new after 05:44 IST.
 - Not checked: a real screen reader or a real phone.
 - Phase 5: added a share image (`public/share.png`) and link-preview tags. The image address comes from Vercel's domain at build time. Kept the existing title, description and favicon. Shortened `handoff.md` to what still applies.
 - Review: fixed a sign-in error left behind after a successful sign-in, a false failure message on double-clicking Remove, and a blank page state after dismissing a load error.
+- Second review pass: an old error no longer stays after a later save works, edits made after a failed save survive switching days, today keeps its exam mark, and the setup and deploy guides were corrected against current docs. Rechecked all five widths, both signed out of Supabase (browser saving) and signed in.
+- Not verified: a real Supabase project (including the dashboard's "Add user" menu names), a real phone, a real screen reader, live link previews.
 
 ## Needs you
 - Create the Supabase project and follow `SUPABASE_SETUP.md`, including the logged-out write test.
-- Merge the pull requests in order (see each one's base), then deploy with `DEPLOY.md`. Set Vercel's production branch to `main`.
+- Merge the pull requests following step 0 of `DEPLOY.md` (change each one's base to `main` before merging it), then deploy.
