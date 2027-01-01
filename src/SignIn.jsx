@@ -1,9 +1,16 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export default function SignIn({ signedIn, onSignIn, onSignOut }) {
   const dialog = useRef(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Signing in or out swaps the button that had focus, so put focus on the new one.
+  const button = useRef(null)
+  const moved = useRef(false)
+  useEffect(() => {
+    if (moved.current) button.current.focus()
+    moved.current = false
+  }, [signedIn])
 
   async function submit(e) {
     e.preventDefault()
@@ -12,6 +19,7 @@ export default function SignIn({ signedIn, onSignIn, onSignOut }) {
     setBusy(true)
     setError('')
     try {
+      moved.current = true
       await onSignIn(f.get('email'), f.get('password'))
       form.reset()
       dialog.current.close()
@@ -21,10 +29,10 @@ export default function SignIn({ signedIn, onSignIn, onSignOut }) {
     setBusy(false)
   }
 
-  if (signedIn) return <button className="link" onClick={onSignOut}>Sign out</button>
+  if (signedIn) return <button ref={button} className="link" onClick={() => { moved.current = true; onSignOut() }}>Sign out</button>
   return (
     <>
-      <button className="link" onClick={() => dialog.current.showModal()}>Owner sign in</button>
+      <button ref={button} className="link" onClick={() => dialog.current.showModal()}>Owner sign in</button>
       <dialog ref={dialog} className="sign-in" aria-labelledby="sign-in">
         <div>
           <h2 id="sign-in">Owner sign in</h2>

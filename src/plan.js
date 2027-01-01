@@ -81,3 +81,6 @@ export function streaks(log, today, exams = []) {
   }
   return { current, max, active: active.length, free }
 }
+
+// Every square on the heatmap, one column per Monday-to-Sunday week.
+export const DAYS = Array.from({ length: daysBetween(FIRST, END) + 1 }, (_, i) => addDays(FIRST, i))

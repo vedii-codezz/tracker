@@ -34,6 +34,9 @@ ul, ol { list-style: none; }
 button, input { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* the calendar button inside a date field takes focus on its own */
+input::-webkit-calendar-picker-indicator:focus-visible { outline: 2px solid var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 ::selection { background: var(--n300); color: var(--n700); }
 .wrap { width: min(100%, 1344px); margin-inline: auto; padding-inline: var(--gutter); }
 /* --ring outlines a station. AI's track is too dark for that on black, so its stations are lighter. */
@@ -73,6 +76,7 @@ h1, h2, .stats dd { font-family: var(--serif); font-weight: 400; font-synthesis:
 .stats div:first-child dd { color: var(--accent); }
 h1 { font-size: clamp(54px, 6.4vw, 92px); line-height: .94; letter-spacing: -.015em; max-width: 11ch; text-wrap: balance; }
 .intro p { margin-top: 20px; font-size: 20px; color: var(--n500); text-wrap: balance; }
+.intro p:empty { margin: 0; }
 .legend { width: min(100%, 340px); }
 .legend li { display: flex; align-items: center; gap: 12px; padding-block: 9px; }
 .legend i {

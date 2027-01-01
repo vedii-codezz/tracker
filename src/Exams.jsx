@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { END, FIRST, format } from './plan.js'
 
 const date = (d) => format(d, { day: 'numeric', month: 'long' })
@@ -6,6 +6,7 @@ const label = ({ first, last }) => (first === last ? date(first) : `${date(first
 
 export default function Exams({ exams, canEdit, onAdd, onRemove }) {
   const [first, setFirst] = useState('')
+  const firstField = useRef(null)
 
   async function add(e) {
     e.preventDefault()
@@ -27,13 +28,13 @@ export default function Exams({ exams, canEdit, onAdd, onRemove }) {
         {exams.map((x) => (
           <li key={`${x.first} ${x.last}`}>
             {label(x)}
-            {canEdit && <button className="link" aria-label={`Remove exam dates, ${label(x)}`} onClick={() => onRemove(x)}>Remove</button>}
+            {canEdit && <button className="link" aria-label={`Remove exam dates, ${label(x)}`} onClick={async () => (await onRemove(x)) && firstField.current.focus()}>Remove</button>}
           </li>
         ))}
       </ul>
       {canEdit && (
         <form onSubmit={add}>
-          <label>First day<input name="first" type="date" required min={FIRST} max={END} onChange={(e) => setFirst(e.target.value)} /></label>
+          <label>First day<input ref={firstField} name="first" type="date" required min={FIRST} max={END} onChange={(e) => setFirst(e.target.value)} /></label>
           <label>Last day<input name="last" type="date" required min={first || FIRST} max={END} /></label>
           <button className="button">Add exam dates</button>
         </form>

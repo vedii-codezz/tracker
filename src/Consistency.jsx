@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { END, FIRST, addDays, daysBetween, format, isExam, level, streaks } from './plan.js'
+import { DAYS, END, FIRST, addDays, daysBetween, format, isExam, level, streaks } from './plan.js'
 import Exams from './Exams.jsx'
 import { MOTION, gsap } from './motion.js'
 
-const DAYS = Array.from({ length: daysBetween(FIRST, END) + 1 }, (_, i) => addDays(FIRST, i))
 const MONTHS = DAYS.filter((d) => d.endsWith('-01'))
 const longDate = (d) => format(d, { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -34,11 +33,18 @@ export default function Consistency({ log, exams, today, canEdit, isPublic, onLo
     const el = scroller.current
     const mm = gsap.matchMedia()
     mm.add(MOTION, () => {
-      gsap.from(el.querySelectorAll('.heat button'), {
-        opacity: 0, scale: 0.3, duration: 0.35, ease: 'back.out(2)', clearProps: 'all',
+      const wave = gsap.from(el.querySelectorAll('.heat button'), {
+        opacity: 0, scale: 0.3, duration: 0.35, ease: 'back.out(2)', clearProps: 'all', paused: true,
         delay: (i) => Math.floor(i / 7) * 0.016 + (i % 7) * 0.02,
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
       })
+      // also true if the page opens already scrolled past the grid
+      const seen = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) return
+        wave.play()
+        seen.disconnect()
+      }, { rootMargin: '0px 0px -15% 0px' })
+      seen.observe(el)
+      return () => seen.disconnect()
     })
     return () => mm.revert()
   }, [])

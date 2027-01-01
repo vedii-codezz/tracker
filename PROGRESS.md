@@ -5,7 +5,7 @@ Start: 2027-01-02 02:04:23 IST. Start nothing new after 05:44 IST.
 - [x] Phase 1: finish the look (`phase-1-look`, PR into `main`)
 - [x] Phase 2: login and saving (`phase-2-login`)
 - [x] Phase 3: exam mode (`phase-3-exams`)
-- [ ] Phase 4: quality (`phase-4-quality`)
+- [x] Phase 4: quality (`phase-4-quality`)
 - [ ] Phase 5: ready to launch (`phase-5-launch`)
 - [ ] Strict review
 
@@ -19,6 +19,10 @@ Start: 2027-01-02 02:04:23 IST. Start nothing new after 05:44 IST.
 - Security rules were tested on an in-process Postgres (PGlite) with stand-ins for Supabase's roles and `auth.uid()`, not on real Supabase. Docker and the CLI are not installed.
 - Phase 3: study logged on an exam day doesn't extend the streak but still counts in "Active days". Exam days don't use up the week's free day. Visitors see the exam dates but can't change them.
 - "Today" is the viewer's local date, so a visitor far away can see a streak that differs from yours by a day. Left as is.
+- Phase 4: removed GSAP's ScrollTrigger (the heatmap wave now starts with an IntersectionObserver): JavaScript went from 124 kB to 107 kB gzipped. Added ticked counts to the week names screen readers hear.
+- axe reports one remaining item: on the full map's middle row the spoken name ("Week 17, Graphs") orders words differently from the drawn label ("Graphs 17"). Kept the spoken form.
+- The top map's labels are now hidden from screen readers; the full map gives the same information with week numbers.
+- Not checked: a real screen reader or a real phone.
 
 ## Needs you
 - Create the Supabase project and follow `SUPABASE_SETUP.md`, including the logged-out write test.

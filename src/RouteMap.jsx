@@ -2,6 +2,12 @@ import { useLayoutEffect, useRef } from 'react'
 import { WEEKS, LINES, PHASES, INTERCHANGES, reached } from './plan.js'
 import { MOTION, gsap, useTrain } from './motion.js'
 
+// How a week's ticks are read out, since the dots that show them are hidden from screen readers.
+function ticked(done, week) {
+  const n = LINES.filter((l) => done[`${week}-${l.id}`]).length
+  return n ? `, ${n} of 3 ticked` : ''
+}
+
 // Joins two points the metro way: straight, 45 degrees, straight.
 function step([x1, y1], [x2, y2]) {
   const dir = Math.sign(x2 - x1)
@@ -88,7 +94,7 @@ export function HeroMap({ current, done }) {
   }, [])
 
   return (
-    <div className="strip" ref={scroller} tabIndex={0} role="region" aria-label="Route close-up, scrolls sideways">
+    <div className="strip" ref={scroller} tabIndex={0} role="region" aria-label="Route close-up, scrolls sideways. The full map below lists every week.">
       <div className="strip-inner" style={{ width: STRIP_WIDTH }}>
         <svg width={STRIP_WIDTH} height="430" aria-hidden="true">
           {LINES.map((l) => <Track key={l.id} id={l.id} d={stripPath(l.lane)} />)}
@@ -113,7 +119,8 @@ export function HeroMap({ current, done }) {
             {STRIP_LINES.map((l) => <Train key={l.id} line={l.id} d={l.d} stops={l.stops} week={reached(done, l.id)} length={40} width={18} />)}
           </g>
         </svg>
-        <div className="labels">
+        {/* a picture of the route: read out of context these are just a long list of topics */}
+        <div className="labels" aria-hidden="true">
           {current >= 1 && current <= 39 && (
             <p className="this-week" style={{ left: hereX, top: stripY(current, -1) - 46 }}>This week</p>
           )}
@@ -209,7 +216,7 @@ export function FullMap({ current, done, onOpen }) {
         const open = () => onOpen(w.week)
         return (
           <g key={w.week} className={`week ${w.week === current ? 'here' : ''}`} role="button" tabIndex={0}
-            aria-label={`Week ${w.week}, ${topic(w)}${name ? `, ${name}` : ''}`}
+            aria-label={`Week ${w.week}, ${topic(w)}${name ? `, ${name}` : ''}${ticked(done, w.week)}`} aria-current={w.week === current || undefined}
             onClick={open} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}>
             <rect className="hit" x={x - C / 2 + 2} y={y - 50} width={C - 4} height="104" rx="10" />
             {name && <rect className="capsule" x={x - 9} y={y - 20} width="18" height="40" rx="9" />}
@@ -286,12 +293,13 @@ export function TallMap({ current, done, onOpen }) {
       <ol>
         {WEEKS.map((w, i) => (
           <li key={w.week}>
-            <button className={w.week === current ? 'here' : ''} onClick={() => onOpen(w.week)}>
-              <span className="num">{w.week}</span>
+            <button className={w.week === current ? 'here' : ''} aria-current={w.week === current || undefined} onClick={() => onOpen(w.week)}>
+              <span className="num"><span className="sr-only">Week </span>{w.week}</span>
               <span>
                 {topic(w)}
                 {INTERCHANGES[w.week] ? <b>{INTERCHANGES[w.week]}</b>
                   : w.phase !== WEEKS[i - 1]?.phase && <small>{PHASES[w.phase - 1]} {w.phase === 6 ? 'start' : 'starts'}</small>}
+                <span className="sr-only">{ticked(done, w.week)}</span>
               </span>
             </button>
           </li>

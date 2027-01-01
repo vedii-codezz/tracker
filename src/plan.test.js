@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { WEEKS, END, weekOn, level, streaks, addDays, daysBetween, localISO, reached, isExam } from './plan.js'
+import { WEEKS, END, weekOn, level, streaks, addDays, daysBetween, localISO, reached, isExam, DAYS, FIRST, START } from './plan.js'
 
 const log = (...days) => Object.fromEntries(days.map((d) => [d, { problems: 1, minutes: 0 }]))
 
@@ -104,4 +104,18 @@ test('dates do not shift with the time zone or clock changes', () => {
   assert.equal(localISO(new Date(2027, 1, 1, 0, 0)), '2027-02-01')
   assert.equal(localISO(new Date(2027, 1, 1, 23, 59)), '2027-02-01')
   assert.deepEqual(run(['2027-03-27', '2027-03-29'], '2027-03-29', range('2027-03-28')), [2, 2, []])
+})
+
+test('the heatmap runs day by day from a Monday to the last day of the plan', () => {
+  assert.equal(new Date(FIRST).getUTCDay(), 1)
+  assert.equal(DAYS[0], FIRST)
+  assert.equal(DAYS.at(-1), END)
+  DAYS.forEach((d, i) => assert.equal(d, addDays(FIRST, i)))
+  assert.equal(DAYS.indexOf(START) % 7, 0) // plan weeks line up with columns
+})
+
+test('studying every day for all 39 weeks is one unbroken streak', () => {
+  const all = DAYS.filter((d) => d >= START)
+  const { current, max, free } = streaks(log(...all), END)
+  assert.deepEqual([current, max, free.size], [273, 273, 0])
 })
