@@ -23,6 +23,8 @@ export const INTERCHANGES = {
 
 export const START = WEEKS[0].start
 export const END = addDays(WEEKS.at(-1).start, 6)
+// The Monday before January, where the heatmap starts, so warm-up days count too.
+export const FIRST = '2026-12-28'
 
 // Dates are 'YYYY-MM-DD' strings. Arithmetic runs in UTC so clock changes can't shift a day.
 export function localISO(d = new Date()) {
@@ -55,15 +57,19 @@ export function level(entry) {
   return entry ? Math.min(4, Math.floor(entry.problems + entry.minutes / 30)) : 0
 }
 
-// Streaks count active days. One missed day per Monday-to-Sunday week is a free rest day.
+export const isExam = (exams, day) => exams.some((x) => x.first <= day && day <= x.last)
+
+// Streaks count active days. Exam days are stepped over: they neither add to a streak, break it,
+// nor use up that week's free day. One missed day per Monday-to-Sunday week is a free rest day.
 // `free` holds the rest days that kept a streak going.
-export function streaks(log, today) {
+export function streaks(log, today, exams = []) {
   const active = Object.keys(log).filter((d) => d <= today && level(log[d]) > 0).sort()
   let current = 0
   let max = 0
   let restWeek = null
   const free = new Set()
   for (let d = active[0]; d && d <= today; d = addDays(d, 1)) {
+    if (isExam(exams, d)) continue
     if (level(log[d]) > 0) {
       max = Math.max(max, ++current)
     } else if (d !== today) {

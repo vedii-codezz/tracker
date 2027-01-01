@@ -3,12 +3,25 @@ import assert from 'node:assert/strict'
 import { localStore, remoteStore, tracker } from './data.js'
 
 // A stand-in for supabase-js: just the calls data.js makes.
-function fakeClient(tables = { ticks: [], days: [] }) {
+function fakeClient(given) {
+  const tables = { ticks: [], days: [], exams: [], ...given }
   const fake = {
     tables,
     writes: [],
     fail: null, // (table, row) => 'error message' | 'empty' | undefined
     from: (table) => ({
+      delete() {
+        const match = {}
+        const query = {
+          eq(column, value) { match[column] = value; return query },
+          async select() {
+            if (fake.fail?.(table, match)) return { data: null, error: { message: fake.fail(table, match) } }
+            fake.writes.push({ removed: match })
+            return { data: [match], error: null }
+          },
+        }
+        return query
+      },
       select: async () => ({ data: fake.fail?.(table) ? null : tables[table], error: fake.fail?.(table) ? { message: fake.fail(table) } : null }),
       upsert: (row) => ({
         async select() {
@@ -137,4 +150,37 @@ test('a failed log save leaves the saved log unchanged', async () => {
   assert.equal(await t.saveDay('2027-02-01', { problems: 1, minutes: 0, note: '' }), false)
   assert.equal(t.get().log['2027-02-01'], undefined)
   assert.match(t.get().error, /still in the form/)
+})
+
+const march = { first: '2027-03-01', last: '2027-03-05' }
+const day = { first: '2027-02-10', last: '2027-02-10' }
+
+test('exam dates are kept in storage, in date order, without duplicates', async () => {
+  const storage = memory([['tracker-v1', '{"done":{"1-cs":true}}']]) // saved before exam mode existed
+  const t = tracker(localStore(() => storage))
+  await t.addExam(march)
+  await t.addExam(day)
+  await t.addExam(march)
+  assert.deepEqual(tracker(localStore(() => storage)).get().exams, [day, march])
+  await t.removeExam(march)
+  assert.deepEqual(tracker(localStore(() => storage)).get().exams, [day])
+  assert.equal(t.get().done['1-cs'], true)
+})
+
+test('an exam range cannot end before it starts', async () => {
+  const t = tracker(localStore(() => memory()))
+  assert.equal(await t.addExam({ first: '2027-03-05', last: '2027-03-01' }), false)
+  assert.deepEqual(t.get().exams, [])
+})
+
+test('exam dates save to the database, and a failure leaves them unchanged', async () => {
+  const { t, client } = await signedIn(fakeClient({ exams: [march] }))
+  assert.deepEqual(t.get().exams, [march])
+  await t.addExam(day)
+  await t.removeExam(march)
+  assert.deepEqual(client.writes, [day, { removed: march }])
+  client.fail = () => 'nope'
+  assert.equal(await t.removeExam(day), false)
+  assert.deepEqual(t.get().exams, [day])
+  assert.match(t.get().error, /Couldn't remove/)
 })

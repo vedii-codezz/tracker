@@ -29,7 +29,7 @@ Only you should have an account.
 2. Paste the whole of `supabase/migrations/0001_progress.sql`.
 3. Replace `PASTE-YOUR-USER-ID-HERE` with your User UID. Keep the quote marks around it.
 4. Click **Run**. It should say "Success".
-5. If there are more files in `supabase/migrations/`, run each one the same way, in number order.
+5. Do the same with `supabase/migrations/0002_exams.sql` (there is no id to replace in it).
 
 If you forget step 3, the script fails and nothing is created. Fix it and run it again.
 

@@ -1,6 +1,9 @@
 // All loading and saving. No JSX and no env here, so node can test it with a fake client.
 const KEY = 'tracker-v1'
-const empty = () => ({ done: {}, log: {} })
+const empty = () => ({ done: {}, log: {}, exams: [] })
+const same = (a, b) => a.first === b.first && a.last === b.last
+const withExam = (exams, range) => [...exams.filter((x) => !same(x, range)), range].sort((a, b) => a.first.localeCompare(b.first))
+const without = (exams, range) => exams.filter((x) => !same(x, range))
 
 // Saving in this browser. `storage` is a function because touching localStorage can itself throw.
 export function localStore(storage) {
@@ -25,6 +28,8 @@ export function localStore(storage) {
     initial: read(),
     saveTick: async (key, done) => write((d) => { d.done[key] = done }),
     saveDay: async (day, entry) => write((d) => { d.log[day] = entry }),
+    addExam: async (range) => write((d) => { d.exams = withExam(d.exams, range) }),
+    removeExam: async (range) => write((d) => { d.exams = without(d.exams, range) }),
   }
 }
 
@@ -47,14 +52,17 @@ export function remoteStore(connect) {
     remote: true,
     async load() {
       const db = await connect
-      const [ticks, days] = await Promise.all([rows(db.from('ticks').select()), rows(db.from('days').select())])
+      const [ticks, days, exams] = await Promise.all(['ticks', 'days', 'exams'].map((table) => rows(db.from(table).select())))
       return {
         done: Object.fromEntries(ticks.map((t) => [t.key, t.done])),
         log: Object.fromEntries(days.map(({ day, ...entry }) => [day, entry])),
+        exams: exams.reduce(withExam, []),
       }
     },
     saveTick: (key, done) => inOrder(async () => written((await connect).from('ticks').upsert({ key, done }))),
     saveDay: (day, entry) => inOrder(async () => written((await connect).from('days').upsert({ day, ...entry }))),
+    addExam: (range) => inOrder(async () => written((await connect).from('exams').upsert(range))),
+    removeExam: ({ first, last }) => inOrder(async () => written((await connect).from('exams').delete().eq('first', first).eq('last', last))),
     async onSession(callback) {
       (await connect).auth.onAuthStateChange((_event, session) => callback(Boolean(session)))
     },
@@ -86,6 +94,7 @@ export function tracker(store) {
     state = {
       done,
       log: saved.log,
+      exams: saved.exams,
       status,
       signedIn,
       canEdit: status === 'ready' && (!store.remote || signedIn),
@@ -144,6 +153,24 @@ export function tracker(store) {
         await store.saveDay(day, entry)
         saved = { ...saved, log: { ...saved.log, [day]: entry } }
       }, "Couldn't save the log. What you typed is still in the form.")
+      update()
+      return ok
+    },
+    async addExam(range) {
+      if (!state.canEdit || !(range.first <= range.last)) return false
+      const ok = await attempt('exam', async () => {
+        await store.addExam(range)
+        saved = { ...saved, exams: withExam(saved.exams, range) }
+      }, "Couldn't save those exam dates. They are still in the form.")
+      update()
+      return ok
+    },
+    async removeExam(range) {
+      if (!state.canEdit) return false
+      const ok = await attempt('exam', async () => {
+        await store.removeExam(range)
+        saved = { ...saved, exams: without(saved.exams, range) }
+      }, "Couldn't remove those exam dates.")
       update()
       return ok
     },

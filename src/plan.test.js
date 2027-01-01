@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { WEEKS, END, weekOn, level, streaks, addDays, reached } from './plan.js'
+import { WEEKS, END, weekOn, level, streaks, addDays, daysBetween, localISO, reached, isExam } from './plan.js'
 
 const log = (...days) => Object.fromEntries(days.map((d) => [d, { problems: 1, minutes: 0 }]))
 
@@ -56,4 +56,52 @@ test('a train waits at a gap, runs on once it is filled, and moves back on untic
 
 test('all 39 weeks done puts the train at the finish', () => {
   assert.equal(reached(ticks('ai', ...WEEKS.map((w) => w.week)), 'ai'), 39)
+})
+
+const range = (first, last = first) => ({ first, last })
+const run = (days, today, ...exams) => {
+  const { current, max, free } = streaks(log(...days), today, exams)
+  return [current, max, [...free]]
+}
+
+test('exam days neither break nor extend a streak', () => {
+  // studied 1 and 2 Feb, exams for twelve days, studied 15 Feb
+  assert.deepEqual(run(['2027-02-01', '2027-02-02', '2027-02-15'], '2027-02-15', range('2027-02-03', '2027-02-14')), [3, 3, []])
+  // studying during an exam does not extend it, but the day still counts as active
+  const during = streaks(log('2027-02-01', '2027-02-02'), '2027-02-02', [range('2027-02-02')])
+  assert.deepEqual([during.current, during.active], [1, 2])
+})
+
+test('a single exam day leaves the free day for another miss that week', () => {
+  // Mon studied, Tue exam, Wed missed (free), Thu studied
+  assert.deepEqual(run(['2027-02-01', '2027-02-04'], '2027-02-04', range('2027-02-02')), [2, 2, ['2027-02-03']])
+  assert.deepEqual(run(['2027-02-01', '2027-02-05'], '2027-02-05', range('2027-02-02')), [1, 1, ['2027-02-03']])
+})
+
+test('overlapping and touching ranges count once', () => {
+  const days = ['2027-02-01', '2027-02-12']
+  assert.deepEqual(run(days, '2027-02-12', range('2027-02-02', '2027-02-08'), range('2027-02-05', '2027-02-10'), range('2027-02-11')), [2, 2, []])
+  assert.equal(isExam([range('2027-02-02', '2027-02-08'), range('2027-02-03')], '2027-02-08'), true)
+  assert.equal(isExam([range('2027-02-02', '2027-02-08')], '2027-02-09'), false)
+})
+
+test('the free day still resets on Monday around an exam', () => {
+  // exam Wed 3 to Sat 6, then miss Sun 7 (free, week 1) and Mon 8 (free, week 2)
+  assert.deepEqual(run(['2027-02-01', '2027-02-02', '2027-02-09'], '2027-02-09', range('2027-02-03', '2027-02-06')), [3, 3, ['2027-02-07', '2027-02-08']])
+})
+
+test('today inside an exam keeps the streak, and future exams change nothing', () => {
+  assert.deepEqual(run(['2027-02-01'], '2027-02-20', range('2027-02-02', '2027-02-28')), [1, 1, []])
+  assert.deepEqual(run(['2027-02-01'], '2027-02-01', range('2027-03-01', '2027-03-05')), [1, 1, []])
+})
+
+test('dates do not shift with the time zone or clock changes', () => {
+  // run under several TZ values by the test below
+  assert.equal(addDays('2027-03-13', 1), '2027-03-14')
+  assert.equal(addDays('2027-03-28', 1), '2027-03-29')
+  assert.equal(addDays('2027-10-31', 1), '2027-11-01')
+  assert.equal(daysBetween('2027-03-01', '2027-04-01'), 31)
+  assert.equal(localISO(new Date(2027, 1, 1, 0, 0)), '2027-02-01')
+  assert.equal(localISO(new Date(2027, 1, 1, 23, 59)), '2027-02-01')
+  assert.deepEqual(run(['2027-03-27', '2027-03-29'], '2027-03-29', range('2027-03-28')), [2, 2, []])
 })

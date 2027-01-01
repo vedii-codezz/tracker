@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { END, addDays, daysBetween, format, level, streaks } from './plan.js'
+import { END, FIRST, addDays, daysBetween, format, isExam, level, streaks } from './plan.js'
+import Exams from './Exams.jsx'
 import { MOTION, gsap } from './motion.js'
 
-const FIRST = '2026-12-28' // the Monday before January, so warm-up days count too
 const DAYS = Array.from({ length: daysBetween(FIRST, END) + 1 }, (_, i) => addDays(FIRST, i))
 const MONTHS = DAYS.filter((d) => d.endsWith('-01'))
 const longDate = (d) => format(d, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -12,12 +12,12 @@ function summary(entry) {
   return `${entry.problems} ${entry.problems === 1 ? 'problem' : 'problems'}, ${entry.minutes} minutes`
 }
 
-export default function Consistency({ log, today, canEdit, isPublic, onLog }) {
+export default function Consistency({ log, exams, today, canEdit, isPublic, onLog, onAddExam, onRemoveExam }) {
   const last = today > END ? END : today
   const [day, setDay] = useState(last)
   const scroller = useRef(null)
-  const { current, max, active, free } = streaks(log, today)
-  const describe = (d) => `${summary(log[d])}${free.has(d) ? ', free rest day' : ''}`
+  const { current, max, active, free } = streaks(log, today, exams)
+  const describe = (d) => `${summary(log[d])}${free.has(d) ? ', free rest day' : ''}${isExam(exams, d) ? ', exam day' : ''}`
   const entry = log[day]
   // What was typed but is not confirmed saved, by day, so a failed save never loses it.
   const drafts = useRef({})
@@ -80,7 +80,7 @@ export default function Consistency({ log, today, canEdit, isPublic, onLog }) {
         </div>
         <div className="heat" role="group" aria-label="Daily log, use the arrow keys to move between days" onKeyDown={move}>
           {DAYS.map((d) => (
-            <button key={d} data-day={d} data-level={level(log[d])} data-free={free.has(d) || undefined} className={d === today ? 'today' : undefined}
+            <button key={d} data-day={d} data-level={level(log[d])} data-free={free.has(d) || undefined} data-exam={isExam(exams, d) || undefined} className={d === today ? 'today' : undefined}
               aria-current={d === today ? 'date' : undefined}
               disabled={d > last} aria-pressed={d === day} tabIndex={d === day ? 0 : -1} onClick={() => setDay(d)}
               aria-label={`${longDate(d)}, ${describe(d)}`} title={`${longDate(d)}: ${describe(d)}`} />
@@ -92,6 +92,7 @@ export default function Consistency({ log, today, canEdit, isPublic, onLog }) {
         <div aria-live="polite">
           <h3>{day === today ? 'Today' : longDate(day)}</h3>
           <p>{entry ? `${summary(entry)}.` : 'Nothing logged yet.'} {entry?.note}</p>
+          {isExam(exams, day) && <p>Exam day, so the streak is paused.</p>}
           <p className="quiet">One problem or 30 minutes keeps the streak. One missed day a week is free.</p>
         </div>
         {/* key resets the fields when another day is picked */}
@@ -102,6 +103,8 @@ export default function Consistency({ log, today, canEdit, isPublic, onLog }) {
           <button className="button">{day === today ? 'Log today' : 'Save this day'}</button>
         </form> : isPublic && <p className="quiet">Only the owner can log days. Notes are public.</p>}
       </div>
+
+      <Exams exams={exams} canEdit={canEdit} onAdd={onAddExam} onRemove={onRemoveExam} />
     </section>
   )
 }

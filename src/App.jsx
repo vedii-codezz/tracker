@@ -80,7 +80,8 @@ export default function App() {
           <WeekTasks week={week} done={data.done} canEdit={canEdit} onToggle={progress.toggle} />
         </section>
 
-        <Consistency log={data.log} today={today} canEdit={canEdit} isPublic={progress.remote} onLog={progress.saveDay} />
+        <Consistency log={data.log} exams={data.exams} today={today} canEdit={canEdit} isPublic={progress.remote} onLog={progress.saveDay}
+          onAddExam={progress.addExam} onRemoveExam={progress.removeExam} />
 
         <section id="map" className="wrap">
           <div className="section-head">
