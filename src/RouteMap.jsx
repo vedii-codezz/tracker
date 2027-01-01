@@ -262,7 +262,7 @@ export function TallMap({ current, done, onOpen }) {
             ))}
           </g>
         ))}
-        {TALL_LINES.map((l) => <Train key={l.id} line={l.id} d={l.d} stops={l.stops} week={reached(done, l.id)} length={22} width={INTERCHANGES[reached(done, l.id)] ? 10 : 17} />)}
+        {TALL_LINES.map((l) => <Train key={l.id} line={l.id} d={l.d} stops={l.stops} week={reached(done, l.id)} length={22} width={INTERCHANGES[reached(done, l.id)] ? 7 : 17} />)}
       </svg>
       <ol>
         {WEEKS.map((w, i) => (
