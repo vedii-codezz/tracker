@@ -12,7 +12,7 @@ function step([x1, y1], [x2, y2]) {
 function Track({ d, id }) {
   return (
     <g className={`track ${id}`}>
-      <path className="glow" d={d} pathLength="1" />
+      <path className="edge" d={d} pathLength="1" />
       <path className="core" d={d} pathLength="1" />
     </g>
   )
@@ -91,6 +91,7 @@ export function HeroMap({ current, done }) {
         <svg width={STRIP_WIDTH} height="430" aria-hidden="true">
           {LINES.map((l) => <Track key={l.id} id={l.id} d={stripPath(l.lane)} />)}
           <g className="stations">
+            {LINES.map((l) => <text key={l.id} className="line-name" x={stripX(0) - 24} y={stripY(0, l.lane) + 4.5} textAnchor="end">{l.short}</text>)}
             <rect className="capsule" x={stripX(0) - 13} y={MID - 39} width="26" height="78" rx="13" />
             {WEEKS.map(({ week }) => (
               <g key={week}>
@@ -134,7 +135,7 @@ const RIGHT = LEFT + 15 * C
 const ROW_Y = [176, 466, 772]
 const SPREAD = 28
 const PINCH = 10
-const GAP = 38 // straight run between the last station of a row and its bend
+const GAP = 72 // straight run between a row's end station and its bend, with room for the line names
 const BEND = 46
 
 function place(w) {
@@ -182,7 +183,7 @@ const FULL_LINES = LINES.map((l) => {
 
 export function FullMap({ current, done, onOpen }) {
   return (
-    <svg className="full-map" viewBox="0 0 1200 866" role="group" aria-label="All 39 weeks">
+    <svg className="full-map" viewBox="-60 0 1280 866" role="group" aria-label="All 39 weeks">
       {FULL_LINES.map((l) => <Track key={l.id} id={l.id} d={l.d} />)}
       {PHASES.map((name, i) => {
         const xs = WEEKS.filter((w) => w.phase === i + 1).map((w) => place(w.week))
@@ -220,6 +221,14 @@ export function FullMap({ current, done, onOpen }) {
           </g>
         )
       })}
+      {/* each row's line names: left of the start on the first, above the line after each bend */}
+      {LINES.map((l) => (
+        <g key={l.id} aria-hidden="true">
+          <text className="line-name" x={LEFT - LEAD - 22} y={at(1, l.lane)[1] + 4.5} textAnchor="end">{l.short}</text>
+          <text className="line-name" x={place(17).x + 20} y={at(17, l.lane)[1] - 8}>{l.short}</text>
+          <text className="line-name" x={place(30).x - 20} y={at(30, l.lane)[1] - 8} textAnchor="end">{l.short}</text>
+        </g>
+      ))}
       {FULL_LINES.map((l) => <Train key={l.id} line={l.id} d={l.d} stops={l.stops} week={reached(done, l.id)} length={34} width={INTERCHANGES[reached(done, l.id)] ? 10 : 16} />)}
     </svg>
   )
@@ -241,6 +250,7 @@ function tallPath(lane) {
   return d
 }
 
+const NAME_ROOM = 56 // matches --name-room
 const TALL_LEAD = 11
 const TALL_LINES = LINES.map((l) => ({
   id: l.id,
@@ -251,7 +261,10 @@ const TALL_LINES = LINES.map((l) => ({
 export function TallMap({ current, done, onOpen }) {
   return (
     <div className="tall-map">
-      <svg width="92" height={39 * ROW} aria-hidden="true">
+      <svg width="92" height={39 * ROW + NAME_ROOM} viewBox={`0 ${-NAME_ROOM} 92 ${39 * ROW + NAME_ROOM}`} aria-hidden="true">
+        {LINES.map((l) => (
+          <text key={l.id} className="line-name" transform={`translate(${tallX(1, l.lane) + 4.5} -4) rotate(-90)`}>{l.short}</text>
+        ))}
         {TALL_LINES.map((l) => <Track key={l.id} id={l.id} d={l.d} />)}
         {WEEKS.map(({ week }) => (
           <g key={week}>
