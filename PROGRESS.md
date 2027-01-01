@@ -7,7 +7,7 @@ Start: 2027-01-02 02:04:23 IST. Start nothing new after 05:44 IST.
 - [x] Phase 3: exam mode (`phase-3-exams`)
 - [x] Phase 4: quality (`phase-4-quality`)
 - [x] Phase 5: ready to launch (`phase-5-launch`)
-- [ ] Strict review
+- [x] Strict review (`review-fixes`)
 
 ## Decisions
 - PRs are stacked on `main`. GitHub's default branch is still `claude/project-thread-dyh4wv` (not changed).
@@ -24,6 +24,7 @@ Start: 2027-01-02 02:04:23 IST. Start nothing new after 05:44 IST.
 - The top map's labels are now hidden from screen readers; the full map gives the same information with week numbers.
 - Not checked: a real screen reader or a real phone.
 - Phase 5: added a share image (`public/share.png`) and link-preview tags. The image address comes from Vercel's domain at build time. Kept the existing title, description and favicon. Shortened `handoff.md` to what still applies.
+- Review: fixed a sign-in error left behind after a successful sign-in, a false failure message on double-clicking Remove, and a blank page state after dismissing a load error.
 
 ## Needs you
 - Create the Supabase project and follow `SUPABASE_SETUP.md`, including the logged-out write test.

@@ -184,3 +184,10 @@ test('exam dates save to the database, and a failure leaves them unchanged', asy
   assert.deepEqual(t.get().exams, [day])
   assert.match(t.get().error, /Couldn't remove/)
 })
+
+test('clicking remove twice removes once and reports nothing', async () => {
+  const { t, client } = await signedIn(fakeClient({ exams: [march] }))
+  await Promise.all([t.removeExam(march), t.removeExam(march)])
+  assert.equal(client.writes.length, 1)
+  assert.equal(t.get().error, '')
+})

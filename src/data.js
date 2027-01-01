@@ -82,6 +82,7 @@ export function remoteStore(connect) {
 export function tracker(store) {
   let saved = store.initial ?? empty()
   const pending = new Map()
+  const removing = new Set()
   const errors = new Map()
   const listeners = new Set()
   let status = store.initial ? 'ready' : 'loading'
@@ -158,7 +159,7 @@ export function tracker(store) {
     },
     async addExam(range) {
       if (!state.canEdit || !(range.first <= range.last)) return false
-      const ok = await attempt('exam', async () => {
+      const ok = await attempt(`exam ${range.first} ${range.last}`, async () => {
         await store.addExam(range)
         saved = { ...saved, exams: withExam(saved.exams, range) }
       }, "Couldn't save those exam dates. They are still in the form.")
@@ -166,11 +167,15 @@ export function tracker(store) {
       return ok
     },
     async removeExam(range) {
-      if (!state.canEdit) return false
-      const ok = await attempt('exam', async () => {
+      const id = `exam ${range.first} ${range.last}`
+      // a second click would find nothing left to remove and report a failure
+      if (!state.canEdit || removing.has(id)) return false
+      removing.add(id)
+      const ok = await attempt(id, async () => {
         await store.removeExam(range)
         saved = { ...saved, exams: without(saved.exams, range) }
       }, "Couldn't remove those exam dates.")
+      removing.delete(id)
       update()
       return ok
     },

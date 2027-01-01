@@ -41,7 +41,8 @@ export default function App() {
 
   useEffect(() => { if (open) dialog.current.showModal() }, [open])
 
-  const saveState = data.status === 'loading' ? 'Loading progress.' : ''
+  // stays on the page after the error message is dismissed
+  const saveState = { loading: 'Loading progress.', failed: "Progress couldn't be loaded." }[data.status]
 
   return (
     <>

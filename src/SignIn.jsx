@@ -22,7 +22,8 @@ export default function SignIn({ signedIn, onSignIn, onSignOut }) {
       moved.current = true
       await onSignIn(f.get('email'), f.get('password'))
       form.reset()
-      dialog.current.close()
+      // signing in can swap this dialog out before we get here
+      dialog.current?.close()
     } catch (problem) {
       setError(`Couldn't sign in. ${problem.message}`)
     }
@@ -32,7 +33,7 @@ export default function SignIn({ signedIn, onSignIn, onSignOut }) {
   if (signedIn) return <button ref={button} className="link" onClick={() => { moved.current = true; onSignOut() }}>Sign out</button>
   return (
     <>
-      <button ref={button} className="link" onClick={() => dialog.current.showModal()}>Owner sign in</button>
+      <button ref={button} className="link" onClick={() => { setError(''); dialog.current.showModal() }}>Owner sign in</button>
       <dialog ref={dialog} className="sign-in" aria-labelledby="sign-in">
         <div>
           <h2 id="sign-in">Owner sign in</h2>
