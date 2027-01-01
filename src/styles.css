@@ -106,9 +106,10 @@ h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.08; letter-spacing: -.0
 .stop b { color: var(--ink); font-size: 18px; }
 .stop span { margin-top: 7px; }
 .stop.interchange { width: 168px; }
-.train rect { fill: var(--ink); }
-.train .window { stroke: var(--bg); stroke-width: 3; stroke-linecap: round; }
-.train .beam { fill: url(#beam); }
+.train { pointer-events: none; }
+.train rect { fill: var(--line); stroke: var(--ink); stroke-width: 2; }
+.train path { stroke: var(--bg); stroke-width: 3; stroke-linecap: round; }
+.this-week { position: absolute; transform: translateX(-50%); padding: 2px 10px; border: 1px solid var(--ink); border-radius: 99px; font-size: 13px; white-space: nowrap; }
 
 /* Sections */
 section { padding-block: clamp(72px, 11vh, 120px) 0; }
@@ -209,15 +210,6 @@ form [type='number'] { font-variant-numeric: tabular-nums; }
 .week:focus-visible { outline: none; }
 .week:focus-visible .hit { stroke: var(--ink); stroke-width: 2.5; }
 .tall-map { display: none; }
-
-/* The scroll train. Halos show by default; data-train hides them until the train arrives. */
-.map-train { pointer-events: none; }
-.map-train rect { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
-.map-train path { stroke: var(--bg); stroke-width: 3; stroke-linecap: round; }
-.halo { fill: var(--line); opacity: .35; pointer-events: none; transform-box: fill-box; transform-origin: center; transition: opacity .3s, transform .3s cubic-bezier(.3, 2, .5, 1); }
-[data-train] [data-week]:not([data-passed]) .halo { opacity: 0; transform: scale(.4); }
-[data-train] [data-week]:not([data-passed]) .dot.done { opacity: .55; }
-.dot { transition: opacity .3s; }
 
 dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); color: var(--ink); overflow-x: clip; }
 dialog::backdrop { background: #04060ad0; }

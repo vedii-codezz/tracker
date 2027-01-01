@@ -38,6 +38,13 @@ export function format(iso, options) {
   return new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options })
 }
 
+// Where a line's train stands: the end of its unbroken run of ticked weeks from week 1. 0 is just before week 1.
+export function reached(done, line) {
+  let week = 0
+  while (week < WEEKS.length && done[`${week + 1}-${line}`]) week++
+  return week
+}
+
 // 0 before the plan starts, 40 after it ends.
 export function weekOn(today) {
   return Math.min(WEEKS.length + 1, Math.max(0, Math.floor(daysBetween(START, today) / 7) + 1))
