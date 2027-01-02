@@ -1,4 +1,4 @@
-# Tracker
+# All In
 
 A 39-week study roadmap (1 February to 31 October 2027) drawn as a metro map. DSA, core CS and AI engineering are three lines, and each week is a station.
 
