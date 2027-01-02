@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { WEEKS, LINES, PHASES, INTERCHANGES, reached } from './plan.js'
+import { WEEKS, LINES, PHASES, INTERCHANGES, reached, aim } from './plan.js'
 import { MOTION, gsap, useTrain } from './motion.js'
 
 // How a week's ticks are read out, since the dots that show them are hidden from screen readers.
@@ -64,6 +64,7 @@ export function HeroMap({ current, done }) {
   // The strip opens on this week, so the lines are named there too. A milestone has no room
   // beside it, so its names go after the station before.
   const milestone = Boolean(INTERCHANGES[stop])
+  const target = aim(done, stop)
 
   useLayoutEffect(() => {
     const el = scroller.current
@@ -94,7 +95,7 @@ export function HeroMap({ current, done }) {
   }, [])
 
   return (
-    <div className="strip" ref={scroller} tabIndex={0} role="region" aria-label="Route close-up, scrolls sideways. The full map below lists every week.">
+    <div className="strip" ref={scroller} data-home={hereX} data-x={hereX + target.dx} data-y={MID + target.dy} data-clear={target.clear} tabIndex={0} role="region" aria-label="Route close-up, scrolls sideways. The full map below lists every week.">
       <div className="strip-inner" style={{ width: STRIP_WIDTH }}>
         <svg width={STRIP_WIDTH} height="430" aria-hidden="true">
           {LINES.map((l) => <Track key={l.id} id={l.id} d={stripPath(l.lane)} />)}

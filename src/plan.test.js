@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { WEEKS, END, weekOn, level, streaks, addDays, daysBetween, localISO, reached, isExam, DAYS, FIRST, START } from './plan.js'
+import { WEEKS, END, weekOn, level, streaks, addDays, daysBetween, localISO, reached, isExam, DAYS, FIRST, START, aim } from './plan.js'
 
 const log = (...days) => Object.fromEntries(days.map((d) => [d, { problems: 1, minutes: 0 }]))
 
@@ -118,4 +118,17 @@ test('studying every day for all 39 weeks is one unbroken streak', () => {
   const all = DAYS.filter((d) => d >= START)
   const { current, max, free } = streaks(log(...all), END)
   assert.deepEqual([current, max, free.size], [273, 273, 0])
+})
+
+test('the camera never aims at gold', () => {
+  // January: trains wait on the capsule until every line has moved on
+  assert.equal(aim({}, 0).dx, 40)
+  assert.equal(aim({ '1-cs': true, '1-dsa': true, '1-ai': true }, 0).dx, 0)
+  assert.equal(aim({}, 8).dx, 0)
+  assert.equal(aim({ '8-ai': true }, 8).dx, 40)
+  // an ordinary week: the first unticked station, DSA then Core CS then AI, else beside them
+  assert.deepEqual(aim({}, 2), { dx: 0, dy: 0, clear: 6 })
+  assert.equal(aim({ '2-dsa': true }, 2).dy, -116)
+  assert.equal(aim({ '2-dsa': true, '2-cs': true }, 2).dy, 116)
+  assert.equal(aim({ '2-dsa': true, '2-cs': true, '2-ai': true }, 2).dx, 98)
 })

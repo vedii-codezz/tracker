@@ -40,7 +40,7 @@ Nothing is failing now. Still untested or imperfect:
 
 ## 6. What comes next
 
-1. Scroll animations, on a new `scroll-story` branch from `main`. Not started. Before building, read "Rejected" below: a train that follows page scrolling, and section highlighting tied to it, were turned down. `ScrollTrigger` was removed to make the page load faster.
+1. Scroll camera, on the `scroll-story` branch. Scene 1 (through the station, `src/camera.js`) is in a pull request waiting for the owner to look; do not start scenes 2 to 4 (heatmap wave, ride the map, open a week) before they say so. Trains still never move with scroll. Scroll position is not restored on reload, with or without the scene.
 2. Still to check on the live site: a private window, a real phone and a link preview.
 3. Optional tidy-up: the outdated "Needs you" items in `PROGRESS.md`.
 

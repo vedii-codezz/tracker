@@ -5,6 +5,7 @@ import WeekTasks from './WeekTasks.jsx'
 import Consistency from './Consistency.jsx'
 import Problem from './Problem.jsx'
 import SignIn from './SignIn.jsx'
+import { useCamera } from './camera.js'
 import { localStore, remoteStore, tracker } from './data.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -43,36 +44,40 @@ export default function App() {
 
   // stays on the page after the error message is dismissed
   const saveState = { loading: 'Loading progress.', failed: "Progress couldn't be loaded." }[data.status]
+  const camera = useCamera(data.status)
 
   return (
     <>
-      <header className="hero">
-        <nav className="wrap" aria-label="Sections">
-          <a className="brand" href="#top">All In</a>
-          <a href="#week">{current ? 'This week' : 'First week'}</a>
-          <a href="#consistency">Consistency</a>
-          <a href="#map">Full map</a>
-        </nav>
-        <div className="wrap intro" id="top">
-          <div>
-            <h1>39 weeks to software engineer</h1>
-            <p>{status(current, today)}</p>
-            <p role="status">{saveState}</p>
+      {/* the camera holds the hero inside this div, so it never has to move it in the page */}
+      <div className="pin" ref={camera.pin}>
+        <header className="hero">
+          <nav className="wrap" aria-label="Sections">
+            <a className="brand" href="#top">All In</a>
+            <a href="#week">{current ? 'This week' : 'First week'}</a>
+            <a href="#consistency">Consistency</a>
+            <a href="#map">Full map</a>
+          </nav>
+          <div className="wrap intro">
+            <div>
+              <h1>39 weeks to software engineer</h1>
+              <p>{status(current, today)}</p>
+              <p role="status">{saveState}</p>
+            </div>
+            <ul className="legend">
+              {LINES.map((l) => (
+                <li key={l.id} className={l.id}>
+                  <i aria-hidden="true">{l.letter}</i>{l.name}
+                  <span>{WEEKS.filter((w) => data.done[`${w.week}-${l.id}`]).length}/39</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="legend">
-            {LINES.map((l) => (
-              <li key={l.id} className={l.id}>
-                <i aria-hidden="true">{l.letter}</i>{l.name}
-                <span>{WEEKS.filter((w) => data.done[`${w.week}-${l.id}`]).length}/39</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <HeroMap current={current} done={data.done} />
-      </header>
+          <HeroMap current={current} done={data.done} />
+        </header>
+      </div>
 
       <main>
-        <section id="week" className="wrap">
+        <section id="week" className="wrap" ref={camera.week}>
           <div className="section-head">
             <h2>{current ? 'This week' : 'First week'}</h2>
             <p>Week {week.week}, {range(week)}</p>
