@@ -48,7 +48,7 @@ export default function App() {
     <>
       <header className="hero">
         <nav className="wrap" aria-label="Sections">
-          <a className="brand" href="#top">Tracker</a>
+          <a className="brand" href="#top">All In</a>
           <a href="#week">{current ? 'This week' : 'First week'}</a>
           <a href="#consistency">Consistency</a>
           <a href="#map">Full map</a>
