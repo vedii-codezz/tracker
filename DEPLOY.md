@@ -1,14 +1,6 @@
 # Putting the site online with Vercel
 
-## 0. Merge the pull requests, in order
-
-The pull requests are stacked: each one is based on the one before it. Merging them as they are would put phases 2 onwards into the wrong branch, and only phase 1 would reach `main`.
-
-1. Merge #4 into `main` with **Create a merge commit** (not squash or rebase).
-2. For #5, then #6, #7, #8 and #9: click **Edit** beside the title, change the base branch to `main`, then merge the same way.
-3. Check that `main` now contains `DEPLOY.md` and `supabase/migrations/0002_exams.sql`.
-
-Then do [SUPABASE_SETUP.md](SUPABASE_SETUP.md) too, unless you want a site that only saves in each visitor's own browser (where every visitor can tick their own copy).
+Do [SUPABASE_SETUP.md](SUPABASE_SETUP.md) first, unless you want a site that only saves in each visitor's own browser (where every visitor can tick their own copy).
 
 ## 1. Import the project
 
