@@ -6,7 +6,7 @@ export const MOTION = '(prefers-reduced-motion: no-preference)'
 export { gsap }
 
 // The track, and how far along it each stop is. Bends mean that isn't simply week / 39.
-function measure(d, stops) {
+export function measure(d, stops) {
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
   path.setAttribute('d', d)
   const samples = []

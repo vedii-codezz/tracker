@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { WEEKS, END, weekOn, level, streaks, addDays, daysBetween, localISO, reached, isExam, DAYS, FIRST, START } from './plan.js'
+import { WEEKS, END, weekOn, level, streaks, addDays, daysBetween, localISO, reached, isExam, DAYS, FIRST, START, pace } from './plan.js'
 
 const log = (...days) => Object.fromEntries(days.map((d) => [d, { problems: 1, minutes: 0 }]))
 
@@ -118,4 +118,16 @@ test('studying every day for all 39 weeks is one unbroken streak', () => {
   const all = DAYS.filter((d) => d >= START)
   const { current, max, free } = streaks(log(...all), END)
   assert.deepEqual([current, max, free.size], [273, 273, 0])
+})
+
+test('the ride runs one way from the first station to the last, slowing at milestones', () => {
+  const speed = pace(100, 1100, (l) => (l > 500 && l < 700 ? 500 : 300), [900])
+  assert.equal(speed.at(0), 100)
+  assert.equal(Math.round(speed.at(1)), 1100)
+  const steps = Array.from({ length: 101 }, (_, i) => speed.at(i / 100))
+  assert.ok(steps.every((l, i) => !i || l > steps[i - 1]))
+  assert.ok(Math.abs(speed.at(speed.of(640)) - 640) < 0.01)
+  const moved = (l) => speed.at(speed.of(l) + 0.01) - l
+  assert.ok(moved(900) < moved(300)) // a milestone
+  assert.ok(moved(560) > moved(300)) // a wider view covers more track
 })
