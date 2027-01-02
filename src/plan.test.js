@@ -122,10 +122,10 @@ test('studying every day for all 39 weeks is one unbroken streak', () => {
 
 test('the camera never aims at gold', () => {
   // January: trains wait on the capsule until every line has moved on
-  assert.equal(aim({}, 0).dx, 40)
+  assert.equal(aim({}, 0).dx, 98)
   assert.equal(aim({ '1-cs': true, '1-dsa': true, '1-ai': true }, 0).dx, 0)
   assert.equal(aim({}, 8).dx, 0)
-  assert.equal(aim({ '8-ai': true }, 8).dx, 40)
+  assert.equal(aim({ '8-ai': true }, 8).dx, 98)
   // an ordinary week: the first unticked station, DSA then Core CS then AI, else beside them
   assert.deepEqual(aim({}, 2), { dx: 0, dy: 0, clear: 6 })
   assert.equal(aim({ '2-dsa': true }, 2).dy, -116)

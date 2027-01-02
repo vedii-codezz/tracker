@@ -24,7 +24,7 @@ function station(pin, hero, week) {
     // measuring can leave the top of the page a hair past 0
     const zoom = p < 0.001 ? 0 : clamp(p / 0.7)
     const arrive = clamp((p - 0.7) / 0.25)
-    show(intro, 1 - clamp(p / 0.3))
+    show(intro, 1 - clamp(p / 0.15))
     show(nav, 1 - clamp((p - 0.65) / 0.2))
     show(week, arrive)
     week.style.pointerEvents = arrive ? '' : 'none'

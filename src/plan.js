@@ -42,15 +42,17 @@ export function format(iso, options) {
 
 // A black spot on the top map for the camera to dive into at `stop`, measured from the stop's centre,
 // with the radius that is clear around it. It avoids gold: ticked stations and parked trains.
+// Between this stop and the next, far enough from the trains that they leave the screen small.
+const BESIDE = { dx: 98, dy: 40, clear: 16 }
 export function aim(done, stop) {
   if (stop === 0 || INTERCHANGES[stop]) {
     const gold = LINES.some((l) => done[`${stop}-${l.id}`] || reached(done, l.id) === stop)
-    // between two lanes inside the capsule, or else just past it
-    return { dx: gold ? 40 : 0, dy: 12, clear: gold ? 8 : 6 }
+    // between two lanes inside the capsule
+    return gold ? BESIDE : { dx: 0, dy: 12, clear: 6 }
   }
   const open = ['dsa', 'cs', 'ai'].map((id) => LINES.find((l) => l.id === id)).find((l) => !done[`${stop}-${l.id}`])
   // 116 is how far apart the lanes run between milestones
-  return open ? { dx: 0, dy: open.lane * 116, clear: 6 } : { dx: 98, dy: 40, clear: 16 }
+  return open ? { dx: 0, dy: open.lane * 116, clear: 6 } : BESIDE
 }
 
 // Where a line's train stands: the end of its unbroken run of ticked weeks from week 1. 0 is just before week 1.
