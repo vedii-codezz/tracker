@@ -183,6 +183,20 @@ function mapPath(lane) {
 // From the design phases on, DSA is steady practice, so the other line says more about the week.
 const topic = (w) => (w.phase < 4 ? w.dsa.task : w.cs.task)
 
+// A topic broken over lines of about 18 letters, for the labels the ride shows.
+function wrap(text) {
+  const lines = ['']
+  for (const word of text.split(' ')) {
+    const line = lines.at(-1)
+    if (line && line.length + word.length + 1 > 18) lines.push(word)
+    else lines[lines.length - 1] = line ? `${line} ${word}` : word
+  }
+  return lines
+}
+
+// What the camera follows: the middle line, through every station.
+export const RIDE = { d: mapPath(0), stops: WEEKS.map((w) => at(w.week, 0)), left: LEFT, right: RIGHT, end: place(39).x, rows: ROW_Y }
+
 // A short run of track before week 1, where a train with nothing ticked waits.
 const LEAD = 30
 const FULL_LINES = LINES.map((l) => {
@@ -215,7 +229,7 @@ export function FullMap({ current, done, onOpen }) {
         const name = INTERCHANGES[w.week]
         const open = () => onOpen(w.week)
         return (
-          <g key={w.week} className={`week ${w.week === current ? 'here' : ''}`} role="button" tabIndex={0}
+          <g key={w.week} data-week-at={w.week} className={`week ${w.week === current ? 'here' : ''}`} role="button" tabIndex={0}
             aria-label={`Week ${w.week}, ${topic(w)}${name ? `, ${name}` : ''}${ticked(done, w.week)}`} aria-current={w.week === current || undefined}
             onClick={open} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}>
             <rect className="hit" x={x - C / 2 + 2} y={y - 50} width={C - 4} height="104" rx="10" />
@@ -242,6 +256,26 @@ export function FullMap({ current, done, onOpen }) {
           <text className="line-name" x={place(30).x - 20} y={at(30, l.lane)[1] - 8} textAnchor="end">{l.short}</text>
         </g>
       ))}
+      {/* seen only close up, during the ride: the same words, set level above each station */}
+      <g className="ride-labels" aria-hidden="true">
+        {WEEKS.map((w) => {
+          const { x, y } = place(w.week)
+          const name = INTERCHANGES[w.week]
+          const lines = wrap(`${w.week}  ${topic(w)}`)
+          const rows = name ? [...lines, name] : lines
+          return (
+            <text key={w.week} data-week-at={w.week} y={y - SPREAD} textAnchor="middle">
+              {rows.map((row, i) => (
+                <tspan key={i} className={name && i === lines.length ? 'ride-name' : undefined} x={x}
+                  dy={i ? '1.25em' : `${-1.25 * (rows.length - 1) - 0.9}em`}>{row}</tspan>
+              ))}
+            </text>
+          )
+        })}
+        {LINES.map((l) => (
+          <text key={l.id} className="ride-line" x={LEFT - LEAD - 12} y={at(1, l.lane)[1]} dy="0.35em" textAnchor="end">{l.short}</text>
+        ))}
+      </g>
       {FULL_LINES.map((l) => <Train key={l.id} line={l.id} d={l.d} stops={l.stops} week={reached(done, l.id)} length={34} width={INTERCHANGES[reached(done, l.id)] ? 10 : 16} />)}
     </svg>
   )
@@ -271,16 +305,21 @@ const TALL_LINES = LINES.map((l) => ({
   stops: [[tallX(1, l.lane), TALL_LEAD], ...WEEKS.map((w) => [tallX(w.week, l.lane), tallY(w.week)])],
 }))
 
+// The drawing's row height and the room above week 1, which the phone's line drawing needs.
+export const TALL = { row: ROW, above: NAME_ROOM }
+
 export function TallMap({ current, done, onOpen }) {
   return (
     <div className="tall-map">
       <svg width="92" height={39 * ROW + NAME_ROOM} viewBox={`0 ${-NAME_ROOM} 92 ${39 * ROW + NAME_ROOM}`} aria-hidden="true">
+        {/* the ride uncovers the lines by growing this from nothing */}
+        <clipPath id="drawn"><rect x="0" y={-NAME_ROOM} width="92" height={39 * ROW + NAME_ROOM} /></clipPath>
         {LINES.map((l) => (
           <text key={l.id} className="line-name" transform={`translate(${tallX(1, l.lane) + 4.5} -4) rotate(-90)`}>{l.short}</text>
         ))}
-        {TALL_LINES.map((l) => <Track key={l.id} id={l.id} d={l.d} />)}
+        <g clipPath="url(#drawn)">{TALL_LINES.map((l) => <Track key={l.id} id={l.id} d={l.d} />)}</g>
         {WEEKS.map(({ week }) => (
-          <g key={week}>
+          <g key={week} data-week-at={week}>
             {INTERCHANGES[week] && <rect className="capsule" x="26" y={tallY(week) - 9} width="40" height="18" rx="9" />}
             {LINES.map((l) => (
               <circle key={l.id} className={`dot ${l.id} ${done[`${week}-${l.id}`] ? 'done' : ''}`}
@@ -293,7 +332,7 @@ export function TallMap({ current, done, onOpen }) {
       <ol>
         {WEEKS.map((w, i) => (
           <li key={w.week}>
-            <button className={w.week === current ? 'here' : ''} aria-current={w.week === current || undefined} onClick={() => onOpen(w.week)}>
+            <button data-week-at={w.week} className={w.week === current ? 'here' : ''} aria-current={w.week === current || undefined} onClick={() => onOpen(w.week)}>
               <span className="num"><span className="sr-only">Week </span>{w.week}</span>
               <span>
                 {topic(w)}

@@ -40,7 +40,7 @@ Nothing is failing now. Still untested or imperfect:
 
 ## 6. What comes next
 
-1. Scroll animations, on a new `scroll-story` branch from `main`. Not started. Before building, read "Rejected" below: a train that follows page scrolling, and section highlighting tied to it, were turned down. `ScrollTrigger` was removed to make the page load faster.
+1. Ride the line, on the `ride-the-line` branch, in a pull request waiting for the owner to look. Scrolling moves a camera along the full map; only the camera moves, never the trains. The owner turned down the zoom-through-a-station scene (PR #11, closed, branch `scroll-story` kept): it passed random track into an empty black screen and was over too fast. Known weak spot: frames drop in the two bends and the pull-back, where the map is redrawn.
 2. Still to check on the live site: a private window, a real phone and a link preview.
 3. Optional tidy-up: the outdated "Needs you" items in `PROGRESS.md`.
 

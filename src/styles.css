@@ -21,7 +21,6 @@
   --serif: 'Instrument Serif', Georgia, serif;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--base);
@@ -241,7 +240,8 @@ form [type='number'] { font-variant-numeric: tabular-nums; }
 .full-map .phase path { stroke: var(--n300); stroke-width: 1.5; }
 .full-map .phase text { font-size: 16px; }
 /* screen lets the tracks show through the highlight */
-.full-map .hit { mix-blend-mode: screen; fill: transparent; transition: fill .15s; }
+.full-map .hit { fill: transparent; transition: fill .15s; }
+.week:hover .hit, .week.here .hit { mix-blend-mode: screen; }
 .week { cursor: pointer; }
 .week:hover .hit { fill: var(--n200); }
 .week.here .hit { fill: var(--n200); stroke: var(--n700); stroke-width: 1.5; }
@@ -249,6 +249,49 @@ form [type='number'] { font-variant-numeric: tabular-nums; }
 .week:hover .num, .week.here .num { fill: var(--n600); }
 .week:focus-visible .hit { stroke: var(--accent); stroke-width: 4; }
 .tall-map { display: none; }
+
+/* The ride. Only ride.js adds these classes, so without it the map is the plain one. */
+.ride { position: relative; }
+#map { position: absolute; top: 0; }
+.ride-hud, .ride-labels { display: none; }
+.ride.on { height: 600svh; margin-top: clamp(72px, 11vh, 120px); }
+.ride.on #map { top: calc(100% - 100svh); }
+.ride.on section { position: sticky; top: 0; width: 100%; height: 100svh; padding: 0; overflow: clip; }
+.riding .full-map { position: absolute; inset: 0; height: 100%; overflow: hidden; }
+.riding .map-head { position: absolute; z-index: 1; inset: 0 0 auto; width: min(100%, 1344px); margin: auto; padding: 16px var(--gutter) 0; opacity: var(--head-in); pointer-events: none; }
+.riding .section-head { margin: 0; }
+.riding h2:focus { outline: none; }
+.riding .map-key { margin: 0; }
+.riding .ride-hud, .riding .ride-labels { display: block; }
+.riding .ride-hud { opacity: var(--ride-in); }
+.riding.pulled .ride-hud { display: none; }
+.ride-phase { position: absolute; z-index: 1; top: 20px; left: 50%; transform: translateX(-50%); padding: 0 20px; border-radius: 12px; background: var(--base); font: 400 48px/1.15 var(--serif); color: var(--n700); white-space: nowrap; pointer-events: none; }
+.ride-panel { position: absolute; z-index: 1; left: 24px; bottom: 24px; width: 320px; padding: 18px 20px; border: 1px solid var(--n200); border-radius: 12px; background: var(--n50); pointer-events: none; font-variant-numeric: tabular-nums; }
+.ride-panel > p, .ride-panel dt { color: var(--n500); font-size: 14px; }
+.ride-panel dt { margin-top: 10px; }
+.ride-panel dd { color: var(--n700); font-size: 16px; font-weight: 650; line-height: 1.3; }
+.ride-skip { position: absolute; z-index: 1; top: 24px; right: 24px; height: 44px; padding: 0 18px; border: 1px solid var(--n500); border-radius: 8px; background: var(--base); color: var(--n700); cursor: pointer; }
+.ride-skip:hover { background: var(--n200); }
+/* Close up, everything is drawn smaller than it is on the map. --u is one screen pixel in map units,
+   and --k runs from 1 on the ride to 0 on the whole map. */
+.riding .full-map .core { stroke-width: calc(6px * (1 - var(--k)) + var(--u) * 12px * var(--k)); }
+.riding .full-map .dot { r: calc(6px * (1 - var(--k)) + var(--u) * 13px * var(--k)); stroke-width: calc(3px * (1 - var(--k)) + var(--u) * 5px * var(--k)); }
+.riding .full-map .capsule { transform-box: fill-box; transform-origin: center; transform: scale(calc(1 - 0.3 * var(--k))); stroke-width: calc(4px * (1 - var(--k)) + var(--u) * 6px * var(--k)); }
+.riding .full-map .capsule ~ .dot { r: calc(3.5px * (1 - var(--k)) + var(--u) * 10px * var(--k)); }
+.riding .full-map .train > * { transform: scale(calc(1 - 0.5 * var(--k))); }
+.riding .full-map :is(.topic, .name, .phase, .line-name) { opacity: var(--map-in); }
+.riding .full-map .ride-labels { opacity: var(--ride-in); pointer-events: none; }
+.riding .full-map .ride-labels text { fill: var(--n500); font-size: calc(var(--u) * var(--label) * 1px * var(--grow, 1)); }
+.riding .full-map .ride-labels .ride-name { fill: var(--n600); font-weight: 700; }
+.riding .full-map .ride-labels [data-near], .riding .full-map .ride-labels [data-near] .ride-name { fill: var(--n700); font-weight: 700; opacity: 1; }
+.riding .full-map .ride-labels .ride-line { fill: var(--n600); font-size: calc(var(--u) * 18px); }
+.riding .week[data-near] .dot:not(.done) { stroke: var(--n700); }
+.riding .week.here .hit { opacity: calc(1 - var(--k)); }
+.riding .week:focus-visible .hit { stroke-width: calc(4px * (1 - var(--k)) + var(--u) * 3px * var(--k)); }
+/* Phones: weeks the lines have not reached yet are quieter */
+.tall-map button[data-ahead], .tall-map button[data-ahead] b { color: var(--n500); }
+.tall-map button[data-ahead] b { font-weight: 400; }
+.tall-map g[data-ahead] { opacity: .35; }
 
 dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--n300); border-radius: 16px; background: var(--n50); color: var(--n600); overflow-x: clip; }
 dialog::backdrop { background: color-mix(in srgb, var(--base) 82%, transparent); }
@@ -308,6 +351,5 @@ footer { padding-block: 96px 40px; color: var(--n500); font-size: 16px; }
   .tall-map b, .tall-map small { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   * { transition: none !important; }
 }

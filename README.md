@@ -33,6 +33,7 @@ Without any setup, progress is saved in your browser.
 | `src/plan.js` | Dates, interchange stations and streak rules |
 | `src/data.js` | All loading and saving, in the browser or in Supabase |
 | `src/RouteMap.jsx` | The three maps and the trains |
+| `src/ride.js`, `src/RideHud.jsx` | The scroll ride along the map, and what sits over it |
 | `src/Consistency.jsx`, `src/Exams.jsx` | Heatmap, streaks, daily log and exam mode |
 | `src/styles.css` | Colours and type |
 | `supabase/migrations/` | Database tables and security rules |

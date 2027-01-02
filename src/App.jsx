@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { WEEKS, LINES, PHASES, START, addDays, daysBetween, format, localISO, weekOn } from './plan.js'
+import { WEEKS, LINES, PHASES, START, daysBetween, localISO, weekOn, weekRange } from './plan.js'
 import { HeroMap, FullMap, TallMap } from './RouteMap.jsx'
 import WeekTasks from './WeekTasks.jsx'
 import Consistency from './Consistency.jsx'
 import Problem from './Problem.jsx'
 import SignIn from './SignIn.jsx'
+import RideHud from './RideHud.jsx'
+import { useRide } from './ride.js'
 import { localStore, remoteStore, tracker } from './data.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -17,8 +19,6 @@ const progress = tracker(url && anonKey
   })))
   : localStore(() => localStorage))
 progress.start()
-
-const range = (w) => `${format(w.start, { day: 'numeric', month: 'long' })} to ${format(addDays(w.start, 6), { day: 'numeric', month: 'long' })}`
 
 function status(current, today) {
   if (current === 0) {
@@ -43,6 +43,7 @@ export default function App() {
 
   // stays on the page after the error message is dismissed
   const saveState = { loading: 'Loading progress.', failed: "Progress couldn't be loaded." }[data.status]
+  const ride = useRide(data.status)
 
   return (
     <>
@@ -50,8 +51,8 @@ export default function App() {
         <nav className="wrap" aria-label="Sections">
           <a className="brand" href="#top">All In</a>
           <a href="#week">{current ? 'This week' : 'First week'}</a>
-          <a href="#consistency">Consistency</a>
           <a href="#map">Full map</a>
+          <a href="#consistency">Consistency</a>
         </nav>
         <div className="wrap intro" id="top">
           <div>
@@ -75,31 +76,38 @@ export default function App() {
         <section id="week" className="wrap">
           <div className="section-head">
             <h2>{current ? 'This week' : 'First week'}</h2>
-            <p>Week {week.week}, {range(week)}</p>
+            <p>Week {week.week}, {weekRange(week)}</p>
           </div>
           {progress.remote && !canEdit && <p className="quiet">Only the owner can tick these off.</p>}
           <WeekTasks week={week} done={data.done} canEdit={canEdit} onToggle={progress.toggle} />
         </section>
 
+        {/* tall while riding, so the map inside can stay on screen. #map is where a link lands: the whole map. */}
+        <div className="ride" ref={ride.root}>
+          <span id="map" />
+          <section className="wrap">
+            <div className="map-head">
+            <div className="section-head">
+              <h2 tabIndex={-1}>Full map</h2>
+              <p>Pick a station to see its tasks and links.</p>
+            </div>
+            <div className="map-key">
+              <ul className="legend">
+                {LINES.map((l) => (
+                  <li key={l.id} className={l.id}><i aria-hidden="true">{l.letter}</i>{l.short}</li>
+                ))}
+              </ul>
+              <p>Each stop is a week. Lines meet at milestones.</p>
+            </div>
+            </div>
+            <RideHud show={ride.show} />
+            <FullMap current={current} done={data.done} onOpen={setOpen} />
+            <TallMap current={current} done={data.done} onOpen={setOpen} />
+          </section>
+        </div>
+
         <Consistency log={data.log} exams={data.exams} today={today} canEdit={canEdit} isPublic={progress.remote} onLog={progress.saveDay}
           onAddExam={progress.addExam} onRemoveExam={progress.removeExam} />
-
-        <section id="map" className="wrap">
-          <div className="section-head">
-            <h2>Full map</h2>
-            <p>Pick a station to see its tasks and links.</p>
-          </div>
-          <div className="map-key">
-            <ul className="legend">
-              {LINES.map((l) => (
-                <li key={l.id} className={l.id}><i aria-hidden="true">{l.letter}</i>{l.short}</li>
-              ))}
-            </ul>
-            <p>Each stop is a week. Lines meet at milestones.</p>
-          </div>
-          <FullMap current={current} done={data.done} onOpen={setOpen} />
-          <TallMap current={current} done={data.done} onOpen={setOpen} />
-        </section>
       </main>
 
       <footer className="wrap">
@@ -114,7 +122,7 @@ export default function App() {
         {opened && (
           <div>
             <h2 id="opened">Week {opened.week}</h2>
-            <p>{range(opened)}, {PHASES[opened.phase - 1]}</p>
+            <p>{weekRange(opened)}, {PHASES[opened.phase - 1]}</p>
             <WeekTasks week={opened} done={data.done} canEdit={canEdit} onToggle={progress.toggle} />
             <Problem message={data.error} onDismiss={progress.dismiss} />
             <button className="button" onClick={() => dialog.current.close()}>Close</button>

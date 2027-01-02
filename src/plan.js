@@ -40,6 +40,38 @@ export function format(iso, options) {
   return new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options })
 }
 
+export const weekRange = (w) => `${format(w.start, { day: 'numeric', month: 'long' })} to ${format(addDays(w.start, 6), { day: 'numeric', month: 'long' })}`
+
+// How the ride turns scroll into distance along the track, from length `first` to `last`.
+// Speed is steady as seen on screen, so a wider view covers more track, and it eases at milestones.
+export function pace(first, last, viewWidth, milestones) {
+  const step = (last - first) / 800
+  const spent = [0]
+  for (let i = 0; i < 800; i++) {
+    const l = first + (i + 0.5) * step
+    const slow = Math.max(0, ...milestones.map((m) => Math.cos(Math.min(1, Math.abs(l - m) / 70) * Math.PI / 2) ** 2))
+    spent.push(spent[i] + step / viewWidth(l) * (1 + slow))
+  }
+  const share = spent.map((s) => s / spent[800])
+  return {
+    at(p) {
+      let lo = 0
+      let hi = 800
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1
+        if (share[mid] <= p) lo = mid
+        else hi = mid
+      }
+      return first + (lo + Math.min(1, Math.max(0, (p - share[lo]) / (share[hi] - share[lo])))) * step
+    },
+    of(l) {
+      const i = Math.min(800, Math.max(0, (l - first) / step))
+      const lo = Math.min(799, Math.floor(i))
+      return share[lo] + (share[lo + 1] - share[lo]) * (i - lo)
+    },
+  }
+}
+
 // Where a line's train stands: the end of its unbroken run of ticked weeks from week 1. 0 is just before week 1.
 export function reached(done, line) {
   let week = 0
