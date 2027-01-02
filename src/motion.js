@@ -1,8 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
 
 // The JSX and CSS are the finished state. Movement is only added under this query.
 export const MOTION = '(prefers-reduced-motion: no-preference)'
