@@ -50,8 +50,7 @@ function desktop(root, show) {
 
   // How far into a bend the camera is: 0 on the straights, 1 while it is going round.
   const turning = (l, { week }) => {
-    const a = stops[week - 1] - 50
-    const u = (l - a) / (stops[week] + 50 - a)
+    const u = (l - stops[week - 1]) / (stops[week] - stops[week - 1])
     return smooth(unit(Math.min(u, 1 - u) / 0.3))
   }
   // In a bend the next station is a whole row away, so the view widens to hold both rows.
@@ -69,25 +68,30 @@ function desktop(root, show) {
     for (const bend of bends) {
       const b = turning(l, bend)
       x = mix(x, bend.x + (p.x - bend.x) * 0.3, b)
-      y = mix(y, bend.y + (p.y - bend.y) * 0.1, b)
+      y = mix(y, bend.y + (p.y - bend.y) * 0.3, b)
     }
     return { x, y, w }
   }
 
-  // On the straights the zoom never changes, so the map is drawn once at close-up size and slid
-  // about, which costs nothing per frame. While the zoom changes it is redrawn, to stay sharp.
-  function aim(x, y, w) {
-    const slide = w === base
+  // While riding, the map is drawn once at close-up size, then slid and shrunk, which costs next to
+  // nothing per frame. Pulling back shrinks it far more, so there it is redrawn, to stay sharp.
+  function aim(x, y, w, slide) {
     if (slide !== sliding) {
       sliding = slide
       const scale = width / base
       Object.assign(svg.style, slide
-        ? { width: `${1280 * scale}px`, height: `${866 * scale}px`, overflow: 'visible', willChange: 'transform' }
-        : { width: '', height: '', overflow: '', willChange: '', transform: '' })
+        ? { width: `${1280 * scale}px`, height: `${866 * scale}px`, overflow: 'visible', transformOrigin: '0 0', willChange: 'transform' }
+        : { width: '', height: '', overflow: '', transformOrigin: '', willChange: '', transform: '' })
       if (slide) svg.setAttribute('viewBox', viewBox)
     }
-    if (slide) svg.style.transform = `translate(${width / 2 - (x + 60) * width / base}px, ${height / 2 - y * width / base}px)`
-    else svg.setAttribute('viewBox', `${x - w / 2} ${y - w * height / width / 2} ${w} ${w * height / width}`)
+    if (!slide) {
+      svg.setAttribute('viewBox', `${x - w / 2} ${y - w * height / width / 2} ${w} ${w * height / width}`)
+      return
+    }
+    // whole device pixels, so text is not smeared between two of them
+    const snap = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio
+    const scale = width / w
+    svg.style.transform = `translate(${snap(width / 2 - (x + 60) * scale)}px, ${snap(height / 2 - y * scale)}px) scale(${base / w})`
   }
 
   function apply() {
@@ -103,14 +107,14 @@ function desktop(root, show) {
       y = mix(y, whole.y, t)
       w = to
     }
-    aim(x, y, w)
+    aim(x, y, w, pulled < 1)
     // labels shrink less than the map does when the view widens, so they stay readable in a bend
     // in steps, as each change lays the text out again
-    const grow = Math.round((viewWidth(l) / base) ** 0.4 * 10) / 10
+    const grow = Math.round((viewWidth(l) / base) ** 0.4 * 5) / 5
     if (grow !== grown) stage.style.setProperty('--grow', grown = grow)
 
     // in steps too: each one restyles the whole map
-    const k = Math.round((1 - pulled) * 25) / 25
+    const k = Math.round((1 - pulled) * 12) / 12
     if (k !== was) {
       was = k
       stage.style.setProperty('--k', k)
